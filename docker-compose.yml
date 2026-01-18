@@ -1,0 +1,67 @@
+services:
+
+  postgres_db:
+      image: timescale/timescaledb:latest-pg17
+      container_name: voxpopuli_postgres
+      environment:
+        - POSTGRES_PASSWORD=root
+        - POSTGRES_USER=postgres
+      ports:
+        - "5432:5432"
+      networks:
+        - voxpopuli-network
+      volumes:
+        - postgres_voxpopuli:/var/lib/postgresql/data
+        # - /init-postgres.sql:docker-entrypoint-initdb.d/init-postgres.sql
+      # healthcheck:
+      #   test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-root} -d ${POSTGRES_DB:-savilock}"]
+      #   interval: 2s
+      #   timeout: 5s
+      #   retries: 10
+      #   start_period: 10s
+
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: voxpopuli_rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmqctl", "status"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ports:
+      - '5672:5672'
+      - '15672:15672'
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    volumes:
+      - rabbitmq_voxpopuli:/var/lib/rabbitmq
+    networks:
+      - voxpopuli-network
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: voxpopuli_redis
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ports:
+      - 6380:6379
+    volumes:
+      - redis_voxpopuli:/data
+    networks:
+      - voxpopuli-network
+
+
+volumes:
+  postgres_voxpopuli:
+  rabbitmq_voxpopuli:
+  redis_voxpopuli:
+
+networks:
+  voxpopuli-network:
+    driver: bridge
