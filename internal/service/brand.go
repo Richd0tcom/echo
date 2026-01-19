@@ -90,3 +90,7 @@ func (b *BrandService) GetMentions(ctx context.Context, brandID uuid.UUID, start
 	})
 }
 
+func (b *BrandService) GetUserBrands(ctx context.Context, userID uuid.UUID) ([]db.Brand, error) {
+	return b.queries.GetUserBrands(ctx, userID)
+}
+

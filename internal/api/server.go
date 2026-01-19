@@ -63,10 +63,12 @@ func NewServer(db *db.Queries, cfg *viper.Viper) *Server {
 		brands := protected.Group("/brands")
 		{
 			brands.POST("", brandHandler.CreateBrand)
+			brands.GET("", brandHandler.GetUserBrands)
 			brands.GET("/:brandId", brandHandler.GetBrand)
 			brands.GET("/:brandId/sentiment", brandHandler.GetSentiment)
 			brands.GET("/:brandId/timeline", brandHandler.GetTimeline)
 			brands.GET("/:brandId/mentions", brandHandler.GetMentions)
+			
 		}
 
 	}

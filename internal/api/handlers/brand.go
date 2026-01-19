@@ -122,3 +122,16 @@ func (h *BrandHandler) GetMentions(c *gin.Context) {
 
 	common.Success(c, mentions)
 }
+
+func (h *BrandHandler) GetUserBrands(c *gin.Context) {
+	userID, _ := middleware.GetUserID(c)
+
+	b, err := h.brandSvc.GetUserBrands(c.Request.Context(), userID)
+
+	if err != nil {
+		common.InternalError(c, "failed to get user brands")
+		return
+	}
+
+	common.Success(c, b)
+}
