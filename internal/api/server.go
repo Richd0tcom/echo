@@ -39,6 +39,9 @@ func NewServer(db *db.Queries, cfg *viper.Viper) *Server {
 	brandHandler := handlers.NewBrandHandler(brandSvc, authSvc)
 
 	v1 := router.Group("/api/v1")
+	v1.POST("/health", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{"status": "ok"})
+	})
 	{
 		auth := v1.Group("/auth")
 		{
