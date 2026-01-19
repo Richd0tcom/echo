@@ -7,10 +7,9 @@ package db
 
 import (
 	"context"
-	"database/sql"
-	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const countMentionsByBrand = `-- name: CountMentionsByBrand :one
@@ -21,13 +20,13 @@ WHERE brand_id = $1
 `
 
 type CountMentionsByBrandParams struct {
-	BrandID       uuid.UUID `json:"brand_id"`
-	CollectedAt   time.Time `json:"collected_at"`
-	CollectedAt_2 time.Time `json:"collected_at_2"`
+	BrandID       uuid.UUID          `json:"brand_id"`
+	CollectedAt   pgtype.Timestamptz `json:"collected_at"`
+	CollectedAt_2 pgtype.Timestamptz `json:"collected_at_2"`
 }
 
 func (q *Queries) CountMentionsByBrand(ctx context.Context, arg CountMentionsByBrandParams) (int64, error) {
-	row := q.db.QueryRowContext(ctx, countMentionsByBrand, arg.BrandID, arg.CollectedAt, arg.CollectedAt_2)
+	row := q.db.QueryRow(ctx, countMentionsByBrand, arg.BrandID, arg.CollectedAt, arg.CollectedAt_2)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -41,18 +40,18 @@ RETURNING id, brand_id, source, source_id, author, content, url, engagement_scor
 `
 
 type CreateMentionParams struct {
-	BrandID         uuid.UUID      `json:"brand_id"`
-	Source          string         `json:"source"`
-	SourceID        string         `json:"source_id"`
-	Author          sql.NullString `json:"author"`
-	Content         string         `json:"content"`
-	Url             sql.NullString `json:"url"`
-	EngagementScore sql.NullInt32  `json:"engagement_score"`
-	PostedAt        time.Time      `json:"posted_at"`
+	BrandID         uuid.UUID          `json:"brand_id"`
+	Source          string             `json:"source"`
+	SourceID        string             `json:"source_id"`
+	Author          *string            `json:"author"`
+	Content         string             `json:"content"`
+	Url             *string            `json:"url"`
+	EngagementScore *int32             `json:"engagement_score"`
+	PostedAt        pgtype.Timestamptz `json:"posted_at"`
 }
 
 func (q *Queries) CreateMention(ctx context.Context, arg CreateMentionParams) (Mention, error) {
-	row := q.db.QueryRowContext(ctx, createMention,
+	row := q.db.QueryRow(ctx, createMention,
 		arg.BrandID,
 		arg.Source,
 		arg.SourceID,
@@ -83,7 +82,7 @@ SELECT id, brand_id, source, source_id, author, content, url, engagement_score, 
 `
 
 func (q *Queries) GetMentionByID(ctx context.Context, id uuid.UUID) (Mention, error) {
-	row := q.db.QueryRowContext(ctx, getMentionByID, id)
+	row := q.db.QueryRow(ctx, getMentionByID, id)
 	var i Mention
 	err := row.Scan(
 		&i.ID,
@@ -110,15 +109,15 @@ LIMIT $4 OFFSET $5
 `
 
 type GetMentionsByBrandParams struct {
-	BrandID       uuid.UUID `json:"brand_id"`
-	CollectedAt   time.Time `json:"collected_at"`
-	CollectedAt_2 time.Time `json:"collected_at_2"`
-	Limit         int32     `json:"limit"`
-	Offset        int32     `json:"offset"`
+	BrandID       uuid.UUID          `json:"brand_id"`
+	CollectedAt   pgtype.Timestamptz `json:"collected_at"`
+	CollectedAt_2 pgtype.Timestamptz `json:"collected_at_2"`
+	Limit         int32              `json:"limit"`
+	Offset        int32              `json:"offset"`
 }
 
 func (q *Queries) GetMentionsByBrand(ctx context.Context, arg GetMentionsByBrandParams) ([]Mention, error) {
-	rows, err := q.db.QueryContext(ctx, getMentionsByBrand,
+	rows, err := q.db.Query(ctx, getMentionsByBrand,
 		arg.BrandID,
 		arg.CollectedAt,
 		arg.CollectedAt_2,
@@ -147,9 +146,6 @@ func (q *Queries) GetMentionsByBrand(ctx context.Context, arg GetMentionsByBrand
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

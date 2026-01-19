@@ -7,11 +7,9 @@ package db
 
 import (
 	"context"
-	"database/sql"
-	"time"
 
 	"github.com/google/uuid"
-	"github.com/sqlc-dev/pqtype"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createSentiment = `-- name: CreateSentiment :one
@@ -21,15 +19,15 @@ RETURNING id, mention_id, score, emotions, is_sarcastic, confidence, analyzed_at
 `
 
 type CreateSentimentParams struct {
-	MentionID   uuid.UUID             `json:"mention_id"`
-	Score       string                `json:"score"`
-	Emotions    pqtype.NullRawMessage `json:"emotions"`
-	IsSarcastic sql.NullBool          `json:"is_sarcastic"`
-	Confidence  string                `json:"confidence"`
+	MentionID   uuid.UUID      `json:"mention_id"`
+	Score       pgtype.Numeric `json:"score"`
+	Emotions    []byte         `json:"emotions"`
+	IsSarcastic *bool          `json:"is_sarcastic"`
+	Confidence  pgtype.Numeric `json:"confidence"`
 }
 
 func (q *Queries) CreateSentiment(ctx context.Context, arg CreateSentimentParams) (Sentiment, error) {
-	row := q.db.QueryRowContext(ctx, createSentiment,
+	row := q.db.QueryRow(ctx, createSentiment,
 		arg.MentionID,
 		arg.Score,
 		arg.Emotions,
@@ -64,9 +62,9 @@ WHERE m.brand_id = $1
 `
 
 type GetAverageSentimentParams struct {
-	BrandID      uuid.UUID `json:"brand_id"`
-	AnalyzedAt   time.Time `json:"analyzed_at"`
-	AnalyzedAt_2 time.Time `json:"analyzed_at_2"`
+	BrandID      uuid.UUID          `json:"brand_id"`
+	AnalyzedAt   pgtype.Timestamptz `json:"analyzed_at"`
+	AnalyzedAt_2 pgtype.Timestamptz `json:"analyzed_at_2"`
 }
 
 type GetAverageSentimentRow struct {
@@ -78,7 +76,7 @@ type GetAverageSentimentRow struct {
 }
 
 func (q *Queries) GetAverageSentiment(ctx context.Context, arg GetAverageSentimentParams) (GetAverageSentimentRow, error) {
-	row := q.db.QueryRowContext(ctx, getAverageSentiment, arg.BrandID, arg.AnalyzedAt, arg.AnalyzedAt_2)
+	row := q.db.QueryRow(ctx, getAverageSentiment, arg.BrandID, arg.AnalyzedAt, arg.AnalyzedAt_2)
 	var i GetAverageSentimentRow
 	err := row.Scan(
 		&i.AvgScore,
@@ -101,15 +99,15 @@ LIMIT $4 OFFSET $5
 `
 
 type GetBrandSentimentsParams struct {
-	BrandID      uuid.UUID `json:"brand_id"`
-	AnalyzedAt   time.Time `json:"analyzed_at"`
-	AnalyzedAt_2 time.Time `json:"analyzed_at_2"`
-	Limit        int32     `json:"limit"`
-	Offset       int32     `json:"offset"`
+	BrandID      uuid.UUID          `json:"brand_id"`
+	AnalyzedAt   pgtype.Timestamptz `json:"analyzed_at"`
+	AnalyzedAt_2 pgtype.Timestamptz `json:"analyzed_at_2"`
+	Limit        int32              `json:"limit"`
+	Offset       int32              `json:"offset"`
 }
 
 func (q *Queries) GetBrandSentiments(ctx context.Context, arg GetBrandSentimentsParams) ([]Sentiment, error) {
-	rows, err := q.db.QueryContext(ctx, getBrandSentiments,
+	rows, err := q.db.Query(ctx, getBrandSentiments,
 		arg.BrandID,
 		arg.AnalyzedAt,
 		arg.AnalyzedAt_2,
@@ -136,9 +134,6 @@ func (q *Queries) GetBrandSentiments(ctx context.Context, arg GetBrandSentiments
 		}
 		items = append(items, i)
 	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
@@ -150,7 +145,7 @@ SELECT id, mention_id, score, emotions, is_sarcastic, confidence, analyzed_at FR
 `
 
 func (q *Queries) GetSentimentByMention(ctx context.Context, mentionID uuid.UUID) (Sentiment, error) {
-	row := q.db.QueryRowContext(ctx, getSentimentByMention, mentionID)
+	row := q.db.QueryRow(ctx, getSentimentByMention, mentionID)
 	var i Sentiment
 	err := row.Scan(
 		&i.ID,

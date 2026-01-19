@@ -1,13 +1,17 @@
 package api
 
-
 import (
 	"context"
 	"net/http"
 	"time"
 
-
 	"github.com/gin-gonic/gin"
+	"github.com/spf13/viper"
+	"github.com/voxpopuli-inc/sentiment-backend/internal/api/handlers"
+	"github.com/voxpopuli-inc/sentiment-backend/internal/api/middleware"
+	db "github.com/voxpopuli-inc/sentiment-backend/internal/db/sqlc"
+	"github.com/voxpopuli-inc/sentiment-backend/internal/service"
+	"github.com/voxpopuli-inc/sentiment-backend/pkg/config"
 )
 
 type Server struct {
@@ -15,11 +19,50 @@ type Server struct {
 	httpSrv  *http.Server
 }
 
-func NewServer() *Server {
+func NewServer(db *db.Queries, cfg *viper.Viper) *Server {
+
+	authSvc := service.NewAuthService(db, cfg.GetString(config.JwtKey))
+	brandSvc := service.NewBrandService(db)
+
+	// Gin setup
+	if cfg.GetString(config.Environment) == "production" {
+		gin.SetMode(gin.ReleaseMode)
+	}
 	
 	
 	router := gin.New()
 	router.Use(gin.Recovery())
+	router.Use(middleware.Logger())
+	router.Use(middleware.CORS())
+
+	authHandler := handlers.NewAuthHandler(authSvc)
+	brandHandler := handlers.NewBrandHandler(brandSvc, authSvc)
+
+	v1 := router.Group("/api/v1")
+	{
+		auth := v1.Group("/auth")
+		{
+			auth.POST("/register", authHandler.Register)
+			auth.POST("/login", authHandler.Login)
+			auth.POST("/refresh", authHandler.RefreshToken)
+		}
+	}
+
+	// Protected routes
+	protected := v1.Group("")
+	protected.Use(middleware.AuthMiddleware(authSvc))
+	{
+		// Brands
+		brands := protected.Group("/brands")
+		{
+			brands.POST("", brandHandler.CreateBrand)
+			brands.GET("/:brandId", brandHandler.GetBrand)
+			brands.GET("/:brandId/sentiment", brandHandler.GetSentiment)
+			brands.GET("/:brandId/timeline", brandHandler.GetTimeline)
+			brands.GET("/:brandId/mentions", brandHandler.GetMentions)
+		}
+
+	}
 	
 
 

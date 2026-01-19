@@ -21,6 +21,6 @@ sqlc-gen:
 	sqlc generate
 
 server:
-	go run cmd/server/main.go
+	go run cmd/main.go
 
 .PHONY: postgres dropdb createdb migrate-up migrate-down create-migration sqlc-gen server

@@ -7,11 +7,9 @@ package db
 
 import (
 	"context"
-	"database/sql"
-	"encoding/json"
-	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createProductKeyword = `-- name: CreateProductKeyword :one
@@ -21,13 +19,13 @@ RETURNING id, user_id, keyword, location, is_active, created_at
 `
 
 type CreateProductKeywordParams struct {
-	UserID   uuid.UUID       `json:"user_id"`
-	Keyword  json.RawMessage `json:"keyword"`
-	Location sql.NullString  `json:"location"`
+	UserID   uuid.UUID `json:"user_id"`
+	Keyword  []byte    `json:"keyword"`
+	Location *string   `json:"location"`
 }
 
 func (q *Queries) CreateProductKeyword(ctx context.Context, arg CreateProductKeywordParams) (ProductKeyword, error) {
-	row := q.db.QueryRowContext(ctx, createProductKeyword, arg.UserID, arg.Keyword, arg.Location)
+	row := q.db.QueryRow(ctx, createProductKeyword, arg.UserID, arg.Keyword, arg.Location)
 	var i ProductKeyword
 	err := row.Scan(
 		&i.ID,
@@ -52,7 +50,7 @@ type CreateProductMatchParams struct {
 }
 
 func (q *Queries) CreateProductMatch(ctx context.Context, arg CreateProductMatchParams) (ProductMatch, error) {
-	row := q.db.QueryRowContext(ctx, createProductMatch, arg.ProductKeywordID, arg.MentionID)
+	row := q.db.QueryRow(ctx, createProductMatch, arg.ProductKeywordID, arg.MentionID)
 	var i ProductMatch
 	err := row.Scan(
 		&i.ID,
@@ -69,7 +67,7 @@ UPDATE product_keywords SET is_active = false WHERE id = $1
 `
 
 func (q *Queries) DeactivateProductKeyword(ctx context.Context, id uuid.UUID) error {
-	_, err := q.db.ExecContext(ctx, deactivateProductKeyword, id)
+	_, err := q.db.Exec(ctx, deactivateProductKeyword, id)
 	return err
 }
 
@@ -78,7 +76,7 @@ SELECT id, user_id, keyword, location, is_active, created_at FROM product_keywor
 `
 
 func (q *Queries) GetActiveProductKeywords(ctx context.Context) ([]ProductKeyword, error) {
-	rows, err := q.db.QueryContext(ctx, getActiveProductKeywords)
+	rows, err := q.db.Query(ctx, getActiveProductKeywords)
 	if err != nil {
 		return nil, err
 	}
@@ -97,9 +95,6 @@ func (q *Queries) GetActiveProductKeywords(ctx context.Context) ([]ProductKeywor
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -125,27 +120,27 @@ LIMIT $3 OFFSET $4
 `
 
 type GetProductMatchesParams struct {
-	UserID    uuid.UUID `json:"user_id"`
-	MatchedAt time.Time `json:"matched_at"`
-	Limit     int32     `json:"limit"`
-	Offset    int32     `json:"offset"`
+	UserID    uuid.UUID          `json:"user_id"`
+	MatchedAt pgtype.Timestamptz `json:"matched_at"`
+	Limit     int32              `json:"limit"`
+	Offset    int32              `json:"offset"`
 }
 
 type GetProductMatchesRow struct {
-	ID               uuid.UUID       `json:"id"`
-	ProductKeywordID uuid.UUID       `json:"product_keyword_id"`
-	MentionID        uuid.UUID       `json:"mention_id"`
-	IsRead           bool            `json:"is_read"`
-	MatchedAt        time.Time       `json:"matched_at"`
-	Content          string          `json:"content"`
-	Source           string          `json:"source"`
-	Url              sql.NullString  `json:"url"`
-	PostedAt         time.Time       `json:"posted_at"`
-	Keyword          json.RawMessage `json:"keyword"`
+	ID               uuid.UUID          `json:"id"`
+	ProductKeywordID uuid.UUID          `json:"product_keyword_id"`
+	MentionID        uuid.UUID          `json:"mention_id"`
+	IsRead           bool               `json:"is_read"`
+	MatchedAt        pgtype.Timestamptz `json:"matched_at"`
+	Content          string             `json:"content"`
+	Source           string             `json:"source"`
+	Url              *string            `json:"url"`
+	PostedAt         pgtype.Timestamptz `json:"posted_at"`
+	Keyword          []byte             `json:"keyword"`
 }
 
 func (q *Queries) GetProductMatches(ctx context.Context, arg GetProductMatchesParams) ([]GetProductMatchesRow, error) {
-	rows, err := q.db.QueryContext(ctx, getProductMatches,
+	rows, err := q.db.Query(ctx, getProductMatches,
 		arg.UserID,
 		arg.MatchedAt,
 		arg.Limit,
@@ -174,9 +169,6 @@ func (q *Queries) GetProductMatches(ctx context.Context, arg GetProductMatchesPa
 		}
 		items = append(items, i)
 	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
@@ -190,7 +182,7 @@ ORDER BY created_at DESC
 `
 
 func (q *Queries) GetUserProductKeywords(ctx context.Context, userID uuid.UUID) ([]ProductKeyword, error) {
-	rows, err := q.db.QueryContext(ctx, getUserProductKeywords, userID)
+	rows, err := q.db.Query(ctx, getUserProductKeywords, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -210,9 +202,6 @@ func (q *Queries) GetUserProductKeywords(ctx context.Context, userID uuid.UUID) 
 		}
 		items = append(items, i)
 	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
@@ -224,6 +213,6 @@ UPDATE product_matches SET is_read = true WHERE id = $1
 `
 
 func (q *Queries) MarkProductMatchRead(ctx context.Context, id uuid.UUID) error {
-	_, err := q.db.ExecContext(ctx, markProductMatchRead, id)
+	_, err := q.db.Exec(ctx, markProductMatchRead, id)
 	return err
 }
