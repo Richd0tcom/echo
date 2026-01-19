@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"time"
 
 	"github.com/google/uuid"
@@ -40,8 +41,7 @@ func (b *BrandService) GetBrandSentiment(ctx context.Context, brandID uuid.UUID)
 	// Get latest snapshot
 	snapshot, err := b.queries.GetLatestSnapshot(ctx, brandID)
 	if err != nil {
-		println("errrrrrr", err)
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return &dto.BrandSentimentResponse{
 				Score:          "0",
 				MentionCount:   0,

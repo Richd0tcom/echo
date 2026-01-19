@@ -1,11 +1,10 @@
 package handlers
 
 import (
-	"net/http"
+	"github.com/gin-gonic/gin"
+	"github.com/voxpopuli-inc/sentiment-backend/pkg/common"
 
 	"github.com/voxpopuli-inc/sentiment-backend/internal/service"
-
-	"github.com/gin-gonic/gin"
 )
 
 type AuthHandler struct {
@@ -25,21 +24,21 @@ type RegisterRequest struct {
 func (h *AuthHandler) Register(c *gin.Context) {
 	var req RegisterRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		common.BadRequest(c, err.Error())
 		return
 	}
 
 	resp, err := h.authSvc.Register(c.Request.Context(), req.Email, req.Password, req.FullName)
 	if err != nil {
 		if err == service.ErrUserExists {
-			c.JSON(http.StatusConflict, gin.H{"error": "user already exists"})
+			common.Conflict(c, "user already exists")
 			return
 		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "registration failed"})
+		common.InternalError(c, "registration failed")
 		return
 	}
 
-	c.JSON(http.StatusCreated, resp)
+	common.Created(c, resp)
 }
 
 type LoginRequest struct {
@@ -50,21 +49,21 @@ type LoginRequest struct {
 func (h *AuthHandler) Login(c *gin.Context) {
 	var req LoginRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		common.BadRequest(c, err.Error())
 		return
 	}
 
 	resp, err := h.authSvc.Login(c.Request.Context(), req.Email, req.Password)
 	if err != nil {
 		if err == service.ErrInvalidCredentials {
-			c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid credentials"})
+			common.Unauthorized(c, "invalid credentials")
 			return
 		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "login failed"})
+		common.InternalError(c, "login failed")
 		return
 	}
 
-	c.JSON(http.StatusOK, resp)
+	common.Success(c, resp)
 }
 
 type RefreshRequest struct {
@@ -74,15 +73,15 @@ type RefreshRequest struct {
 func (h *AuthHandler) RefreshToken(c *gin.Context) {
 	var req RefreshRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		common.BadRequest(c, err.Error())
 		return
 	}
 
 	accessToken, err := h.authSvc.RefreshToken(c.Request.Context(), req.RefreshToken)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid refresh token"})
+		common.Unauthorized(c, "invalid refresh token")
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"access_token": accessToken})
+	common.Success(c, gin.H{"access_token": accessToken})
 }

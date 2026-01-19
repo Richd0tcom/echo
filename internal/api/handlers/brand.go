@@ -1,14 +1,13 @@
 package handlers
 
 import (
-	"net/http"
 	"time"
-
-	"github.com/voxpopuli-inc/sentiment-backend/internal/api/middleware"
-	"github.com/voxpopuli-inc/sentiment-backend/internal/service"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"github.com/voxpopuli-inc/sentiment-backend/internal/api/middleware"
+	"github.com/voxpopuli-inc/sentiment-backend/internal/service"
+	"github.com/voxpopuli-inc/sentiment-backend/pkg/common"
 )
 
 type BrandHandler struct {
@@ -33,54 +32,51 @@ func (h *BrandHandler) CreateBrand(c *gin.Context) {
 
 	var req CreateBrandRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		common.BadRequest(c, err.Error())
 		return
 	}
 
 	brand, err := h.brandSvc.CreateBrand(c.Request.Context(), userID, req.Name, req.Keywords)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to create brand"})
+		common.InternalError(c, "failed to create brand")
 		return
 	}
 
-	c.JSON(http.StatusCreated, brand)
+	common.Created(c, brand)
 }
 
 func (h *BrandHandler) GetBrand(c *gin.Context) {
 	brandID, err := uuid.Parse(c.Param("brandId"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid brand ID"})
+		common.BadRequest(c, "invalid brand ID")
 		return
 	}
 
 	// TODO: Verify user owns this brand
 
-
-
-	c.JSON(http.StatusOK, gin.H{"brand_id": brandID})
+	common.Success(c, gin.H{"brand_id": brandID})
 }
 
 func (h *BrandHandler) GetSentiment(c *gin.Context) {
 	brandID, err := uuid.Parse(c.Param("brandId"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid brand ID"})
+		common.BadRequest(c, "invalid brand ID")
 		return
 	}
 
 	sentiment, err := h.brandSvc.GetBrandSentiment(c.Request.Context(), brandID)
 	if err != nil {
-		println(err)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to get sentiment"})
+		common.InternalError(c, "failed to get sentiment")
 		return
 	}
 
-	c.JSON(http.StatusOK, sentiment)
+	common.Success(c, sentiment)
 }
 
 func (h *BrandHandler) GetTimeline(c *gin.Context) {
 	brandID, err := uuid.Parse(c.Param("brandId"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid brand ID"})
+		common.BadRequest(c, "invalid brand ID")
 		return
 	}
 
@@ -93,17 +89,17 @@ func (h *BrandHandler) GetTimeline(c *gin.Context) {
 
 	timeline, err := h.brandSvc.GetTimeline(c.Request.Context(), brandID, start, end)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to get timeline"})
+		common.InternalError(c, "failed to get timeline")
 		return
 	}
 
-	c.JSON(http.StatusOK, timeline)
+	common.Success(c, timeline)
 }
 
 func (h *BrandHandler) GetMentions(c *gin.Context) {
 	brandID, err := uuid.Parse(c.Param("brandId"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid brand ID"})
+		common.BadRequest(c, "invalid brand ID")
 		return
 	}
 
@@ -120,9 +116,9 @@ func (h *BrandHandler) GetMentions(c *gin.Context) {
 
 	mentions, err := h.brandSvc.GetMentions(c.Request.Context(), brandID, start, end, int32(limit), int32(offset))
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to get mentions"})
+		common.InternalError(c, "failed to get mentions")
 		return
 	}
 
-	c.JSON(http.StatusOK, mentions)
+	common.Success(c, mentions)
 }
