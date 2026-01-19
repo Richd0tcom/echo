@@ -7,12 +7,9 @@ package db
 
 import (
 	"context"
-	"database/sql"
-	"encoding/json"
-	"time"
 
 	"github.com/google/uuid"
-	"github.com/lib/pq"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createAlert = `-- name: CreateAlert :one
@@ -26,20 +23,20 @@ type CreateAlertParams struct {
 	AlertType   string         `json:"alert_type"`
 	Severity    string         `json:"severity"`
 	Message     string         `json:"message"`
-	ScoreBefore sql.NullString `json:"score_before"`
-	ScoreAfter  sql.NullString `json:"score_after"`
+	ScoreBefore pgtype.Numeric `json:"score_before"`
+	ScoreAfter  pgtype.Numeric `json:"score_after"`
 	MentionIds  []uuid.UUID    `json:"mention_ids"`
 }
 
 func (q *Queries) CreateAlert(ctx context.Context, arg CreateAlertParams) (Alert, error) {
-	row := q.db.QueryRowContext(ctx, createAlert,
+	row := q.db.QueryRow(ctx, createAlert,
 		arg.BrandID,
 		arg.AlertType,
 		arg.Severity,
 		arg.Message,
 		arg.ScoreBefore,
 		arg.ScoreAfter,
-		pq.Array(arg.MentionIds),
+		arg.MentionIds,
 	)
 	var i Alert
 	err := row.Scan(
@@ -50,7 +47,7 @@ func (q *Queries) CreateAlert(ctx context.Context, arg CreateAlertParams) (Alert
 		&i.Message,
 		&i.ScoreBefore,
 		&i.ScoreAfter,
-		pq.Array(&i.MentionIds),
+		&i.MentionIds,
 		&i.IsRead,
 		&i.TriggeredAt,
 	)
@@ -64,14 +61,14 @@ RETURNING id, brand_id, threshold_drop, time_window_minutes, is_active, notifica
 `
 
 type CreateAlertConfigParams struct {
-	BrandID              uuid.UUID       `json:"brand_id"`
-	ThresholdDrop        string          `json:"threshold_drop"`
-	TimeWindowMinutes    int32           `json:"time_window_minutes"`
-	NotificationChannels json.RawMessage `json:"notification_channels"`
+	BrandID              uuid.UUID      `json:"brand_id"`
+	ThresholdDrop        pgtype.Numeric `json:"threshold_drop"`
+	TimeWindowMinutes    int32          `json:"time_window_minutes"`
+	NotificationChannels []byte         `json:"notification_channels"`
 }
 
 func (q *Queries) CreateAlertConfig(ctx context.Context, arg CreateAlertConfigParams) (AlertConfig, error) {
-	row := q.db.QueryRowContext(ctx, createAlertConfig,
+	row := q.db.QueryRow(ctx, createAlertConfig,
 		arg.BrandID,
 		arg.ThresholdDrop,
 		arg.TimeWindowMinutes,
@@ -98,7 +95,7 @@ LIMIT 1
 `
 
 func (q *Queries) GetAlertConfig(ctx context.Context, brandID uuid.UUID) (AlertConfig, error) {
-	row := q.db.QueryRowContext(ctx, getAlertConfig, brandID)
+	row := q.db.QueryRow(ctx, getAlertConfig, brandID)
 	var i AlertConfig
 	err := row.Scan(
 		&i.ID,
@@ -122,14 +119,14 @@ LIMIT $3 OFFSET $4
 `
 
 type GetBrandAlertsParams struct {
-	BrandID     uuid.UUID `json:"brand_id"`
-	TriggeredAt time.Time `json:"triggered_at"`
-	Limit       int32     `json:"limit"`
-	Offset      int32     `json:"offset"`
+	BrandID     uuid.UUID          `json:"brand_id"`
+	TriggeredAt pgtype.Timestamptz `json:"triggered_at"`
+	Limit       int32              `json:"limit"`
+	Offset      int32              `json:"offset"`
 }
 
 func (q *Queries) GetBrandAlerts(ctx context.Context, arg GetBrandAlertsParams) ([]Alert, error) {
-	rows, err := q.db.QueryContext(ctx, getBrandAlerts,
+	rows, err := q.db.Query(ctx, getBrandAlerts,
 		arg.BrandID,
 		arg.TriggeredAt,
 		arg.Limit,
@@ -150,16 +147,13 @@ func (q *Queries) GetBrandAlerts(ctx context.Context, arg GetBrandAlertsParams) 
 			&i.Message,
 			&i.ScoreBefore,
 			&i.ScoreAfter,
-			pq.Array(&i.MentionIds),
+			&i.MentionIds,
 			&i.IsRead,
 			&i.TriggeredAt,
 		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -174,7 +168,7 @@ ORDER BY triggered_at DESC
 `
 
 func (q *Queries) GetUnreadAlerts(ctx context.Context, brandID uuid.UUID) ([]Alert, error) {
-	rows, err := q.db.QueryContext(ctx, getUnreadAlerts, brandID)
+	rows, err := q.db.Query(ctx, getUnreadAlerts, brandID)
 	if err != nil {
 		return nil, err
 	}
@@ -190,16 +184,13 @@ func (q *Queries) GetUnreadAlerts(ctx context.Context, brandID uuid.UUID) ([]Ale
 			&i.Message,
 			&i.ScoreBefore,
 			&i.ScoreAfter,
-			pq.Array(&i.MentionIds),
+			&i.MentionIds,
 			&i.IsRead,
 			&i.TriggeredAt,
 		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -212,7 +203,7 @@ UPDATE alerts SET is_read = true WHERE id = $1
 `
 
 func (q *Queries) MarkAlertRead(ctx context.Context, id uuid.UUID) error {
-	_, err := q.db.ExecContext(ctx, markAlertRead, id)
+	_, err := q.db.Exec(ctx, markAlertRead, id)
 	return err
 }
 
@@ -227,14 +218,14 @@ RETURNING id, brand_id, threshold_drop, time_window_minutes, is_active, notifica
 `
 
 type UpdateAlertConfigParams struct {
-	ID                   uuid.UUID       `json:"id"`
-	ThresholdDrop        string          `json:"threshold_drop"`
-	TimeWindowMinutes    int32           `json:"time_window_minutes"`
-	NotificationChannels json.RawMessage `json:"notification_channels"`
+	ID                   uuid.UUID      `json:"id"`
+	ThresholdDrop        pgtype.Numeric `json:"threshold_drop"`
+	TimeWindowMinutes    int32          `json:"time_window_minutes"`
+	NotificationChannels []byte         `json:"notification_channels"`
 }
 
 func (q *Queries) UpdateAlertConfig(ctx context.Context, arg UpdateAlertConfigParams) (AlertConfig, error) {
-	row := q.db.QueryRowContext(ctx, updateAlertConfig,
+	row := q.db.QueryRow(ctx, updateAlertConfig,
 		arg.ID,
 		arg.ThresholdDrop,
 		arg.TimeWindowMinutes,

@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"database/sql"
 	"net/http"
 	"time"
 
@@ -10,6 +9,7 @@ import (
 	"github.com/spf13/viper"
 	"github.com/voxpopuli-inc/sentiment-backend/internal/api/handlers"
 	"github.com/voxpopuli-inc/sentiment-backend/internal/api/middleware"
+	db "github.com/voxpopuli-inc/sentiment-backend/internal/db/sqlc"
 	"github.com/voxpopuli-inc/sentiment-backend/internal/service"
 	"github.com/voxpopuli-inc/sentiment-backend/pkg/config"
 )
@@ -19,7 +19,7 @@ type Server struct {
 	httpSrv  *http.Server
 }
 
-func NewServer(db *sql.DB, cfg *viper.Viper) *Server {
+func NewServer(db *db.Queries, cfg *viper.Viper) *Server {
 
 	authSvc := service.NewAuthService(db, cfg.GetString(config.JwtKey))
 	brandSvc := service.NewBrandService(db)

@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"time"
 
@@ -24,9 +23,9 @@ type AuthService struct {
 	JWT     *jwt.Manager // Exported for middleware access
 }
 
-func NewAuthService(database *sql.DB, jwtSecret string) *AuthService {
+func NewAuthService(database *db.Queries, jwtSecret string) *AuthService {
 	return &AuthService{
-		queries: db.New(database),
+		queries: database,
 		JWT:     jwt.NewManager(jwtSecret),
 	}
 }
@@ -49,8 +48,8 @@ func (a *AuthService) Register(ctx context.Context, email, password, fullName st
 		Email:        email,
 		PasswordHash: string(hash),
 		FullName:     fullName,
-		CompanyName:  sql.NullString{},
-		Phone:        sql.NullString{},
+		CompanyName:  nil,
+		Phone:        nil,
 		Plan:         "free",
 	})
 	if err != nil {

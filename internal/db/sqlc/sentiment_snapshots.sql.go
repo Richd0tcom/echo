@@ -7,10 +7,9 @@ package db
 
 import (
 	"context"
-	"time"
 
 	"github.com/google/uuid"
-	"github.com/sqlc-dev/pqtype"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createSentimentSnapshot = `-- name: CreateSentimentSnapshot :one
@@ -21,18 +20,18 @@ RETURNING id, brand_id, avg_score, mention_count, positive_count, neutral_count,
 `
 
 type CreateSentimentSnapshotParams struct {
-	BrandID       uuid.UUID             `json:"brand_id"`
-	AvgScore      string                `json:"avg_score"`
-	MentionCount  int32                 `json:"mention_count"`
-	PositiveCount int32                 `json:"positive_count"`
-	NeutralCount  int32                 `json:"neutral_count"`
-	NegativeCount int32                 `json:"negative_count"`
-	TopKeywords   pqtype.NullRawMessage `json:"top_keywords"`
-	SnapshotTime  time.Time             `json:"snapshot_time"`
+	BrandID       uuid.UUID          `json:"brand_id"`
+	AvgScore      pgtype.Numeric     `json:"avg_score"`
+	MentionCount  int32              `json:"mention_count"`
+	PositiveCount int32              `json:"positive_count"`
+	NeutralCount  int32              `json:"neutral_count"`
+	NegativeCount int32              `json:"negative_count"`
+	TopKeywords   []byte             `json:"top_keywords"`
+	SnapshotTime  pgtype.Timestamptz `json:"snapshot_time"`
 }
 
 func (q *Queries) CreateSentimentSnapshot(ctx context.Context, arg CreateSentimentSnapshotParams) (SentimentSnapshot, error) {
-	row := q.db.QueryRowContext(ctx, createSentimentSnapshot,
+	row := q.db.QueryRow(ctx, createSentimentSnapshot,
 		arg.BrandID,
 		arg.AvgScore,
 		arg.MentionCount,
@@ -66,7 +65,7 @@ LIMIT 1
 `
 
 func (q *Queries) GetLatestSnapshot(ctx context.Context, brandID uuid.UUID) (SentimentSnapshot, error) {
-	row := q.db.QueryRowContext(ctx, getLatestSnapshot, brandID)
+	row := q.db.QueryRow(ctx, getLatestSnapshot, brandID)
 	var i SentimentSnapshot
 	err := row.Scan(
 		&i.ID,
@@ -92,13 +91,13 @@ ORDER BY snapshot_time ASC
 `
 
 type GetSnapshotsTimelineParams struct {
-	BrandID        uuid.UUID `json:"brand_id"`
-	SnapshotTime   time.Time `json:"snapshot_time"`
-	SnapshotTime_2 time.Time `json:"snapshot_time_2"`
+	BrandID        uuid.UUID          `json:"brand_id"`
+	SnapshotTime   pgtype.Timestamptz `json:"snapshot_time"`
+	SnapshotTime_2 pgtype.Timestamptz `json:"snapshot_time_2"`
 }
 
 func (q *Queries) GetSnapshotsTimeline(ctx context.Context, arg GetSnapshotsTimelineParams) ([]SentimentSnapshot, error) {
-	rows, err := q.db.QueryContext(ctx, getSnapshotsTimeline, arg.BrandID, arg.SnapshotTime, arg.SnapshotTime_2)
+	rows, err := q.db.Query(ctx, getSnapshotsTimeline, arg.BrandID, arg.SnapshotTime, arg.SnapshotTime_2)
 	if err != nil {
 		return nil, err
 	}
@@ -121,9 +120,6 @@ func (q *Queries) GetSnapshotsTimeline(ctx context.Context, arg GetSnapshotsTime
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

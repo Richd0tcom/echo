@@ -5,110 +5,106 @@
 package db
 
 import (
-	"database/sql"
-	"encoding/json"
-	"time"
-
 	"github.com/google/uuid"
-	"github.com/sqlc-dev/pqtype"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Alert struct {
-	ID          uuid.UUID      `json:"id"`
-	BrandID     uuid.UUID      `json:"brand_id"`
-	AlertType   string         `json:"alert_type"`
-	Severity    string         `json:"severity"`
-	Message     string         `json:"message"`
-	ScoreBefore sql.NullString `json:"score_before"`
-	ScoreAfter  sql.NullString `json:"score_after"`
-	MentionIds  []uuid.UUID    `json:"mention_ids"`
-	IsRead      bool           `json:"is_read"`
-	TriggeredAt time.Time      `json:"triggered_at"`
+	ID          uuid.UUID          `json:"id"`
+	BrandID     uuid.UUID          `json:"brand_id"`
+	AlertType   string             `json:"alert_type"`
+	Severity    string             `json:"severity"`
+	Message     string             `json:"message"`
+	ScoreBefore pgtype.Numeric     `json:"score_before"`
+	ScoreAfter  pgtype.Numeric     `json:"score_after"`
+	MentionIds  []uuid.UUID        `json:"mention_ids"`
+	IsRead      bool               `json:"is_read"`
+	TriggeredAt pgtype.Timestamptz `json:"triggered_at"`
 }
 
 type AlertConfig struct {
-	ID                   uuid.UUID       `json:"id"`
-	BrandID              uuid.UUID       `json:"brand_id"`
-	ThresholdDrop        string          `json:"threshold_drop"`
-	TimeWindowMinutes    int32           `json:"time_window_minutes"`
-	IsActive             bool            `json:"is_active"`
-	NotificationChannels json.RawMessage `json:"notification_channels"`
-	CreatedAt            time.Time       `json:"created_at"`
-	UpdatedAt            time.Time       `json:"updated_at"`
+	ID                   uuid.UUID          `json:"id"`
+	BrandID              uuid.UUID          `json:"brand_id"`
+	ThresholdDrop        pgtype.Numeric     `json:"threshold_drop"`
+	TimeWindowMinutes    int32              `json:"time_window_minutes"`
+	IsActive             bool               `json:"is_active"`
+	NotificationChannels []byte             `json:"notification_channels"`
+	CreatedAt            pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt            pgtype.Timestamptz `json:"updated_at"`
 }
 
 type Brand struct {
-	ID        uuid.UUID       `json:"id"`
-	UserID    uuid.UUID       `json:"user_id"`
-	Name      string          `json:"name"`
-	Keywords  json.RawMessage `json:"keywords"`
-	IsActive  bool            `json:"is_active"`
-	CreatedAt time.Time       `json:"created_at"`
-	UpdatedAt time.Time       `json:"updated_at"`
+	ID        uuid.UUID          `json:"id"`
+	UserID    uuid.UUID          `json:"user_id"`
+	Name      string             `json:"name"`
+	Keywords  []byte             `json:"keywords"`
+	IsActive  bool               `json:"is_active"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt pgtype.Timestamptz `json:"updated_at"`
 }
 
 type Mention struct {
-	ID              uuid.UUID      `json:"id"`
-	BrandID         uuid.UUID      `json:"brand_id"`
-	Source          string         `json:"source"`
-	SourceID        string         `json:"source_id"`
-	Author          sql.NullString `json:"author"`
-	Content         string         `json:"content"`
-	Url             sql.NullString `json:"url"`
-	EngagementScore sql.NullInt32  `json:"engagement_score"`
-	PostedAt        time.Time      `json:"posted_at"`
-	CollectedAt     time.Time      `json:"collected_at"`
+	ID              uuid.UUID          `json:"id"`
+	BrandID         uuid.UUID          `json:"brand_id"`
+	Source          string             `json:"source"`
+	SourceID        string             `json:"source_id"`
+	Author          *string            `json:"author"`
+	Content         string             `json:"content"`
+	Url             *string            `json:"url"`
+	EngagementScore *int32             `json:"engagement_score"`
+	PostedAt        pgtype.Timestamptz `json:"posted_at"`
+	CollectedAt     pgtype.Timestamptz `json:"collected_at"`
 }
 
 type ProductKeyword struct {
-	ID        uuid.UUID       `json:"id"`
-	UserID    uuid.UUID       `json:"user_id"`
-	Keyword   json.RawMessage `json:"keyword"`
-	Location  sql.NullString  `json:"location"`
-	IsActive  bool            `json:"is_active"`
-	CreatedAt time.Time       `json:"created_at"`
+	ID        uuid.UUID          `json:"id"`
+	UserID    uuid.UUID          `json:"user_id"`
+	Keyword   []byte             `json:"keyword"`
+	Location  *string            `json:"location"`
+	IsActive  bool               `json:"is_active"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
 }
 
 type ProductMatch struct {
-	ID               uuid.UUID `json:"id"`
-	ProductKeywordID uuid.UUID `json:"product_keyword_id"`
-	MentionID        uuid.UUID `json:"mention_id"`
-	IsRead           bool      `json:"is_read"`
-	MatchedAt        time.Time `json:"matched_at"`
+	ID               uuid.UUID          `json:"id"`
+	ProductKeywordID uuid.UUID          `json:"product_keyword_id"`
+	MentionID        uuid.UUID          `json:"mention_id"`
+	IsRead           bool               `json:"is_read"`
+	MatchedAt        pgtype.Timestamptz `json:"matched_at"`
 }
 
 type Sentiment struct {
-	ID          uuid.UUID             `json:"id"`
-	MentionID   uuid.UUID             `json:"mention_id"`
-	Score       string                `json:"score"`
-	Emotions    pqtype.NullRawMessage `json:"emotions"`
-	IsSarcastic sql.NullBool          `json:"is_sarcastic"`
-	Confidence  string                `json:"confidence"`
-	AnalyzedAt  time.Time             `json:"analyzed_at"`
+	ID          uuid.UUID          `json:"id"`
+	MentionID   uuid.UUID          `json:"mention_id"`
+	Score       pgtype.Numeric     `json:"score"`
+	Emotions    []byte             `json:"emotions"`
+	IsSarcastic *bool              `json:"is_sarcastic"`
+	Confidence  pgtype.Numeric     `json:"confidence"`
+	AnalyzedAt  pgtype.Timestamptz `json:"analyzed_at"`
 }
 
 type SentimentSnapshot struct {
-	ID            uuid.UUID             `json:"id"`
-	BrandID       uuid.UUID             `json:"brand_id"`
-	AvgScore      string                `json:"avg_score"`
-	MentionCount  int32                 `json:"mention_count"`
-	PositiveCount int32                 `json:"positive_count"`
-	NeutralCount  int32                 `json:"neutral_count"`
-	NegativeCount int32                 `json:"negative_count"`
-	TopKeywords   pqtype.NullRawMessage `json:"top_keywords"`
-	SnapshotTime  time.Time             `json:"snapshot_time"`
-	CreatedAt     time.Time             `json:"created_at"`
+	ID            uuid.UUID          `json:"id"`
+	BrandID       uuid.UUID          `json:"brand_id"`
+	AvgScore      pgtype.Numeric     `json:"avg_score"`
+	MentionCount  int32              `json:"mention_count"`
+	PositiveCount int32              `json:"positive_count"`
+	NeutralCount  int32              `json:"neutral_count"`
+	NegativeCount int32              `json:"negative_count"`
+	TopKeywords   []byte             `json:"top_keywords"`
+	SnapshotTime  pgtype.Timestamptz `json:"snapshot_time"`
+	CreatedAt     pgtype.Timestamptz `json:"created_at"`
 }
 
 type User struct {
-	ID           uuid.UUID      `json:"id"`
-	Email        string         `json:"email"`
-	PasswordHash string         `json:"password_hash"`
-	FullName     string         `json:"full_name"`
-	CompanyName  sql.NullString `json:"company_name"`
-	Phone        sql.NullString `json:"phone"`
-	Plan         string         `json:"plan"`
-	IsActive     bool           `json:"is_active"`
-	CreatedAt    time.Time      `json:"created_at"`
-	UpdatedAt    time.Time      `json:"updated_at"`
+	ID           uuid.UUID          `json:"id"`
+	Email        string             `json:"email"`
+	PasswordHash string             `json:"password_hash"`
+	FullName     string             `json:"full_name"`
+	CompanyName  *string            `json:"company_name"`
+	Phone        *string            `json:"phone"`
+	Plan         string             `json:"plan"`
+	IsActive     bool               `json:"is_active"`
+	CreatedAt    pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt    pgtype.Timestamptz `json:"updated_at"`
 }

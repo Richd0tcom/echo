@@ -7,7 +7,6 @@ package db
 
 import (
 	"context"
-	"encoding/json"
 
 	"github.com/google/uuid"
 )
@@ -19,13 +18,13 @@ RETURNING id, user_id, name, keywords, is_active, created_at, updated_at
 `
 
 type CreateBrandParams struct {
-	UserID   uuid.UUID       `json:"user_id"`
-	Name     string          `json:"name"`
-	Keywords json.RawMessage `json:"keywords"`
+	UserID   uuid.UUID `json:"user_id"`
+	Name     string    `json:"name"`
+	Keywords []byte    `json:"keywords"`
 }
 
 func (q *Queries) CreateBrand(ctx context.Context, arg CreateBrandParams) (Brand, error) {
-	row := q.db.QueryRowContext(ctx, createBrand, arg.UserID, arg.Name, arg.Keywords)
+	row := q.db.QueryRow(ctx, createBrand, arg.UserID, arg.Name, arg.Keywords)
 	var i Brand
 	err := row.Scan(
 		&i.ID,
@@ -44,7 +43,7 @@ UPDATE brands SET is_active = false, updated_at = NOW() WHERE id = $1
 `
 
 func (q *Queries) DeactivateBrand(ctx context.Context, id uuid.UUID) error {
-	_, err := q.db.ExecContext(ctx, deactivateBrand, id)
+	_, err := q.db.Exec(ctx, deactivateBrand, id)
 	return err
 }
 
@@ -53,7 +52,7 @@ SELECT id, user_id, name, keywords, is_active, created_at, updated_at FROM brand
 `
 
 func (q *Queries) GetBrandByID(ctx context.Context, id uuid.UUID) (Brand, error) {
-	row := q.db.QueryRowContext(ctx, getBrandByID, id)
+	row := q.db.QueryRow(ctx, getBrandByID, id)
 	var i Brand
 	err := row.Scan(
 		&i.ID,
@@ -74,7 +73,7 @@ ORDER BY created_at DESC
 `
 
 func (q *Queries) GetUserBrands(ctx context.Context, userID uuid.UUID) ([]Brand, error) {
-	rows, err := q.db.QueryContext(ctx, getUserBrands, userID)
+	rows, err := q.db.Query(ctx, getUserBrands, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -95,9 +94,6 @@ func (q *Queries) GetUserBrands(ctx context.Context, userID uuid.UUID) ([]Brand,
 		}
 		items = append(items, i)
 	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
@@ -112,12 +108,12 @@ RETURNING id, user_id, name, keywords, is_active, created_at, updated_at
 `
 
 type UpdateBrandKeywordsParams struct {
-	ID       uuid.UUID       `json:"id"`
-	Keywords json.RawMessage `json:"keywords"`
+	ID       uuid.UUID `json:"id"`
+	Keywords []byte    `json:"keywords"`
 }
 
 func (q *Queries) UpdateBrandKeywords(ctx context.Context, arg UpdateBrandKeywordsParams) (Brand, error) {
-	row := q.db.QueryRowContext(ctx, updateBrandKeywords, arg.ID, arg.Keywords)
+	row := q.db.QueryRow(ctx, updateBrandKeywords, arg.ID, arg.Keywords)
 	var i Brand
 	err := row.Scan(
 		&i.ID,

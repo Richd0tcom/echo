@@ -55,6 +55,8 @@ func (h *BrandHandler) GetBrand(c *gin.Context) {
 
 	// TODO: Verify user owns this brand
 
+
+
 	c.JSON(http.StatusOK, gin.H{"brand_id": brandID})
 }
 
@@ -67,6 +69,7 @@ func (h *BrandHandler) GetSentiment(c *gin.Context) {
 
 	sentiment, err := h.brandSvc.GetBrandSentiment(c.Request.Context(), brandID)
 	if err != nil {
+		println(err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to get sentiment"})
 		return
 	}

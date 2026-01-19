@@ -13,6 +13,10 @@ import (
 
 	db "github.com/voxpopuli-inc/sentiment-backend/internal/db"
 	"github.com/voxpopuli-inc/sentiment-backend/pkg/config"
+
+	_ "github.com/jackc/pgx/v5"
+
+	
 )
 
 func main() {
@@ -28,13 +32,13 @@ func main() {
 	cfg := config.GetViper()
 
 	
-	conn, err := db.Connect(config.GetViper().GetString(config.DBURL))
+	database, err := db.NewDatabase(config.GetViper().GetString(config.DBURL))
 	if err != nil {
 		log.Fatal("Failed to connect to database:", err)
 	}
-	defer conn.Close()
+	defer database.Pool.Close()
 
-	server := api.NewServer(conn, cfg)
+	server := api.NewServer(database.Query, cfg)
 
 	go func() {
 		log.Printf("API server starting on %s", cfg.GetString(config.SERVER_PORT))

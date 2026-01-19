@@ -7,7 +7,6 @@ package db
 
 import (
 	"context"
-	"database/sql"
 
 	"github.com/google/uuid"
 )
@@ -19,16 +18,16 @@ RETURNING id, email, password_hash, full_name, company_name, phone, plan, is_act
 `
 
 type CreateUserParams struct {
-	Email        string         `json:"email"`
-	PasswordHash string         `json:"password_hash"`
-	FullName     string         `json:"full_name"`
-	CompanyName  sql.NullString `json:"company_name"`
-	Phone        sql.NullString `json:"phone"`
-	Plan         string         `json:"plan"`
+	Email        string  `json:"email"`
+	PasswordHash string  `json:"password_hash"`
+	FullName     string  `json:"full_name"`
+	CompanyName  *string `json:"company_name"`
+	Phone        *string `json:"phone"`
+	Plan         string  `json:"plan"`
 }
 
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {
-	row := q.db.QueryRowContext(ctx, createUser,
+	row := q.db.QueryRow(ctx, createUser,
 		arg.Email,
 		arg.PasswordHash,
 		arg.FullName,
@@ -57,7 +56,7 @@ UPDATE users SET is_active = false, updated_at = NOW() WHERE id = $1
 `
 
 func (q *Queries) DeactivateUser(ctx context.Context, id uuid.UUID) error {
-	_, err := q.db.ExecContext(ctx, deactivateUser, id)
+	_, err := q.db.Exec(ctx, deactivateUser, id)
 	return err
 }
 
@@ -66,7 +65,7 @@ SELECT id, email, password_hash, full_name, company_name, phone, plan, is_active
 `
 
 func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error) {
-	row := q.db.QueryRowContext(ctx, getUserByEmail, email)
+	row := q.db.QueryRow(ctx, getUserByEmail, email)
 	var i User
 	err := row.Scan(
 		&i.ID,
@@ -88,7 +87,7 @@ SELECT id, email, password_hash, full_name, company_name, phone, plan, is_active
 `
 
 func (q *Queries) GetUserByID(ctx context.Context, id uuid.UUID) (User, error) {
-	row := q.db.QueryRowContext(ctx, getUserByID, id)
+	row := q.db.QueryRow(ctx, getUserByID, id)
 	var i User
 	err := row.Scan(
 		&i.ID,
@@ -113,14 +112,14 @@ RETURNING id, email, password_hash, full_name, company_name, phone, plan, is_act
 `
 
 type UpdateUserParams struct {
-	ID          uuid.UUID      `json:"id"`
-	FullName    string         `json:"full_name"`
-	CompanyName sql.NullString `json:"company_name"`
-	Phone       sql.NullString `json:"phone"`
+	ID          uuid.UUID `json:"id"`
+	FullName    string    `json:"full_name"`
+	CompanyName *string   `json:"company_name"`
+	Phone       *string   `json:"phone"`
 }
 
 func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) (User, error) {
-	row := q.db.QueryRowContext(ctx, updateUser,
+	row := q.db.QueryRow(ctx, updateUser,
 		arg.ID,
 		arg.FullName,
 		arg.CompanyName,
@@ -155,7 +154,7 @@ type UpdateUserPlanParams struct {
 }
 
 func (q *Queries) UpdateUserPlan(ctx context.Context, arg UpdateUserPlanParams) (User, error) {
-	row := q.db.QueryRowContext(ctx, updateUserPlan, arg.ID, arg.Plan)
+	row := q.db.QueryRow(ctx, updateUserPlan, arg.ID, arg.Plan)
 	var i User
 	err := row.Scan(
 		&i.ID,
