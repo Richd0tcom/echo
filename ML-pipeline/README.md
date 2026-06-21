@@ -10,7 +10,7 @@ pip install -r ML-pipeline/requirements.txt
 Create a `.env` file with your APi key, Use variables as shown below and set MOCK to false for live demo:
 
 GEMINI_API_KEY=your_real_key_here
-MOCK=false
+USE_MOCK_MODE=false
 
 ## Running
 
