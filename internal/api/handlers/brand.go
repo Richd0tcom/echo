@@ -135,3 +135,20 @@ func (h *BrandHandler) GetUserBrands(c *gin.Context) {
 
 	common.Success(c, b)
 }
+
+func (h *BrandHandler) TriggerAggregator(c *gin.Context){
+	brandID, err := uuid.Parse(c.Param("brandId"))
+	if err != nil {
+		common.BadRequest(c, "invalid brand ID")
+		return
+	}
+
+	b, err := h.brandSvc.TriggerAggregator(c.Request.Context(), brandID)
+
+	if err != nil {
+		common.InternalError(c, "failed to get user brands")
+		return
+	}
+
+	common.Success(c, b)
+}

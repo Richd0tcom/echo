@@ -7,6 +7,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/spf13/viper"
+
 	"github.com/voxpopuli-inc/sentiment-backend/internal/api/handlers"
 	"github.com/voxpopuli-inc/sentiment-backend/internal/api/middleware"
 	db "github.com/voxpopuli-inc/sentiment-backend/internal/db/sqlc"
@@ -17,6 +18,7 @@ import (
 type Server struct {
 	router   *gin.Engine
 	httpSrv  *http.Server
+	// aggregator 
 }
 
 func NewServer(db *db.Queries, cfg *viper.Viper) *Server {
@@ -68,6 +70,7 @@ func NewServer(db *db.Queries, cfg *viper.Viper) *Server {
 			brands.GET("/:brandId/sentiment", brandHandler.GetSentiment)
 			brands.GET("/:brandId/timeline", brandHandler.GetTimeline)
 			brands.GET("/:brandId/mentions", brandHandler.GetMentions)
+			brands.POST("/:brandId/trigger", )
 			
 		}
 

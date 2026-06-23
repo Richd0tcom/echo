@@ -94,3 +94,11 @@ func (b *BrandService) GetUserBrands(ctx context.Context, userID uuid.UUID) ([]d
 	return b.queries.GetUserBrands(ctx, userID)
 }
 
+
+
+
+func (b *BrandService) TriggerAggregator(ctx context.Context, brandID uuid.UUID) (any, error) {
+
+	
+	return "", nil
+}
