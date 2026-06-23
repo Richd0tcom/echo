@@ -112,11 +112,15 @@ func (b *BrandService) TriggerAggregator(ctx context.Context, brandID uuid.UUID,
 		fmt.Println("Error unmarshaling:", err)
 		return nil, err
 	}
-	aggregator.TriggerApifyRun(ctx, aggregator.FetchParams{
+	datasetID, err:=aggregator.TriggerApifyRun(ctx, aggregator.FetchParams{
 		Keyword: convertedStrings,
 	})
 
-	return "", nil
+	if err != nil {
+		return nil, err
+	}
+
+	return datasetID, nil
 }
 
 func (b *BrandService) GetAggregatorResults(ctx context.Context, datasetID string) {
