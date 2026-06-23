@@ -27,3 +27,7 @@ JOIN mentions m ON s.mention_id = m.id
 WHERE m.brand_id = $1
   AND s.analyzed_at >= $2
   AND s.analyzed_at <= $3;
+
+-- name: CreateSentimentsMany :copyfrom
+INSERT INTO sentiments (id, mention_id, score, emotions, is_sarcastic, confidence)
+VALUES ($1, $2, $3, $4, $5, $6);

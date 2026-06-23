@@ -77,6 +77,18 @@ func (q *Queries) CreateMention(ctx context.Context, arg CreateMentionParams) (M
 	return i, err
 }
 
+type CreateMentionsManyParams struct {
+	ID              uuid.UUID          `json:"id"`
+	BrandID         uuid.UUID          `json:"brand_id"`
+	Source          string             `json:"source"`
+	SourceID        string             `json:"source_id"`
+	Author          *string            `json:"author"`
+	Content         string             `json:"content"`
+	Url             *string            `json:"url"`
+	EngagementScore *int32             `json:"engagement_score"`
+	PostedAt        pgtype.Timestamptz `json:"posted_at"`
+}
+
 const getMentionByID = `-- name: GetMentionByID :one
 SELECT id, brand_id, source, source_id, author, content, url, engagement_score, posted_at, collected_at FROM mentions WHERE id = $1 LIMIT 1
 `

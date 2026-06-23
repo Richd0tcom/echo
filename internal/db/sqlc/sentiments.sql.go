@@ -47,6 +47,15 @@ func (q *Queries) CreateSentiment(ctx context.Context, arg CreateSentimentParams
 	return i, err
 }
 
+type CreateSentimentsManyParams struct {
+	ID          uuid.UUID      `json:"id"`
+	MentionID   uuid.UUID      `json:"mention_id"`
+	Score       pgtype.Numeric `json:"score"`
+	Emotions    []byte         `json:"emotions"`
+	IsSarcastic *bool          `json:"is_sarcastic"`
+	Confidence  pgtype.Numeric `json:"confidence"`
+}
+
 const getAverageSentiment = `-- name: GetAverageSentiment :one
 SELECT 
     AVG(s.score) as avg_score,

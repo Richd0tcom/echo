@@ -139,7 +139,8 @@ func (h *BrandHandler) GetUserBrands(c *gin.Context) {
 type AggregatorParams struct {
 	Since string `json:"since"`
 }
-func (h *BrandHandler) TriggerAggregator(c *gin.Context){
+
+func (h *BrandHandler) TriggerAggregator(c *gin.Context) {
 	brandID, err := uuid.Parse(c.Param("brandId"))
 	if err != nil {
 		common.BadRequest(c, "invalid brand ID")
@@ -165,8 +166,9 @@ func (h *BrandHandler) TriggerAggregator(c *gin.Context){
 type GetAggResults struct {
 	DatasetID string
 }
-func (h *BrandHandler) GetAggregatorResults(c *gin.Context){
-	_, err := uuid.Parse(c.Param("brandId"))
+
+func (h *BrandHandler) GetAggregatorResults(c *gin.Context) {
+	brandID, err := uuid.Parse(c.Param("brandId"))
 	if err != nil {
 		common.BadRequest(c, "invalid brand ID")
 		return
@@ -178,9 +180,7 @@ func (h *BrandHandler) GetAggregatorResults(c *gin.Context){
 		return
 	}
 
-
-
-	b, err := h.brandSvc.GetAggregatorResults(c.Request.Context(), req.DatasetID)
+	b, err := h.brandSvc.GetAggregatorResults(c.Request.Context(), brandID, req.DatasetID)
 
 	if err != nil {
 		common.InternalError(c, "failed to get aggregator results")

@@ -38,7 +38,7 @@ func main() {
 	}
 	defer database.Pool.Close()
 
-	server := api.NewServer(database.Query, cfg)
+	server := api.NewServer(database.Query, cfg, database.Pool)
 
 	go func() {
 		log.Printf("API server starting on %s", cfg.GetString(config.SERVER_PORT))

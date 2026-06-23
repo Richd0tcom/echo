@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/spf13/viper"
 
 	"github.com/voxpopuli-inc/sentiment-backend/internal/api/handlers"
@@ -18,13 +19,13 @@ import (
 type Server struct {
 	router   *gin.Engine
 	httpSrv  *http.Server
-	// aggregator 
+	pool     *pgxpool.Pool
 }
 
-func NewServer(db *db.Queries, cfg *viper.Viper) *Server {
+func NewServer(db *db.Queries, cfg *viper.Viper, pool *pgxpool.Pool) *Server {
 
 	authSvc := service.NewAuthService(db, cfg.GetString(config.JwtKey))
-	brandSvc := service.NewBrandService(db)
+	brandSvc := service.NewBrandService(db, pool)
 
 	// Gin setup
 	if cfg.GetString(config.Environment) == "production" {
@@ -77,9 +78,9 @@ func NewServer(db *db.Queries, cfg *viper.Viper) *Server {
 	}
 	
 
-
 	return &Server{
 		router: router,
+		pool:   pool,
 	}
 }
 

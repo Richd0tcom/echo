@@ -16,10 +16,12 @@ type Querier interface {
 	CreateAlertConfig(ctx context.Context, arg CreateAlertConfigParams) (AlertConfig, error)
 	CreateBrand(ctx context.Context, arg CreateBrandParams) (Brand, error)
 	CreateMention(ctx context.Context, arg CreateMentionParams) (Mention, error)
+	CreateMentionsMany(ctx context.Context, arg []CreateMentionsManyParams) (int64, error)
 	CreateProductKeyword(ctx context.Context, arg CreateProductKeywordParams) (ProductKeyword, error)
 	CreateProductMatch(ctx context.Context, arg CreateProductMatchParams) (ProductMatch, error)
 	CreateSentiment(ctx context.Context, arg CreateSentimentParams) (Sentiment, error)
 	CreateSentimentSnapshot(ctx context.Context, arg CreateSentimentSnapshotParams) (SentimentSnapshot, error)
+	CreateSentimentsMany(ctx context.Context, arg []CreateSentimentsManyParams) (int64, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	DeactivateBrand(ctx context.Context, id uuid.UUID) error
 	DeactivateProductKeyword(ctx context.Context, id uuid.UUID) error

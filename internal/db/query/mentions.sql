@@ -20,3 +20,7 @@ SELECT COUNT(*) FROM mentions
 WHERE brand_id = $1 
   AND collected_at >= $2 
   AND collected_at <= $3;
+
+-- name: CreateMentionsMany :copyfrom
+INSERT INTO mentions (id, brand_id, source, source_id, author, content, url, engagement_score, posted_at)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);
