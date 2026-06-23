@@ -5,11 +5,13 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 
+	"github.com/voxpopuli-inc/sentiment-backend/internal/aggregator"
 	db "github.com/voxpopuli-inc/sentiment-backend/internal/db/sqlc"
 	"github.com/voxpopuli-inc/sentiment-backend/internal/service/dto"
 )
@@ -97,8 +99,26 @@ func (b *BrandService) GetUserBrands(ctx context.Context, userID uuid.UUID) ([]d
 
 
 
-func (b *BrandService) TriggerAggregator(ctx context.Context, brandID uuid.UUID) (any, error) {
+func (b *BrandService) TriggerAggregator(ctx context.Context, brandID uuid.UUID, Since string) (any, error) {
 
-	
+	brand, err:= b.queries.GetBrandByID(ctx, brandID)
+	if err != nil {
+		return nil, err
+	}
+
+	var convertedStrings []string
+	err = json.Unmarshal(brand.Keywords, &convertedStrings)
+	if err != nil {
+		fmt.Println("Error unmarshaling:", err)
+		return nil, err
+	}
+	aggregator.TriggerApifyRun(ctx, aggregator.FetchParams{
+		Keyword: convertedStrings,
+	})
+
 	return "", nil
+}
+
+func (b *BrandService) GetAggregatorResults(ctx context.Context, datasetID string) {
+
 }

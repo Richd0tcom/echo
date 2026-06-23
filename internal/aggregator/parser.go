@@ -97,7 +97,7 @@ func applyLimit(posts []sentiment.PostInput, limit int) []sentiment.PostInput {
 }
 
 
-func GetRunResults(ctx context.Context, params FetchParams) (string, error) {
+func TriggerApifyRun(ctx context.Context, params FetchParams) (string, error) {
 	// TODO: Implement this function
 
 	viper := config.GetViper()
@@ -120,4 +120,21 @@ func GetRunResults(ctx context.Context, params FetchParams) (string, error) {
 	}
 
 	return runData.StorageIDs.Datasets.Default, nil
+}
+
+func GetRunResults(ctx context.Context, datasetID string) (apify.SearchResponse, error){
+	viper := config.GetViper()
+	
+	fetcher:= apify.NewFetcher(apify.Config{
+		BaseURL: viper.GetString(config.APIFY_X_BASE_URL),
+		APIKey: viper.GetString(config.APIFY_TOKEN),
+	})
+
+	sr, err := fetcher.GetRunResultDataset(ctx, datasetID)
+
+		if err != nil {
+		return apify.SearchResponse{}, err
+	}
+
+	return sr, nil
 }

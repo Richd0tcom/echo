@@ -152,3 +152,22 @@ func (h *BrandHandler) TriggerAggregator(c *gin.Context){
 
 	common.Success(c, b)
 }
+
+func (h *BrandHandler) GetAggregatorResults(c *gin.Context, datasetID string){
+	_, err := uuid.Parse(c.Param("brandId"))
+	if err != nil {
+		common.BadRequest(c, "invalid brand ID")
+		return
+	}
+
+
+
+	b, err := h.brandSvc.GetAggregatorResults(ctx, datasetID)
+
+	if err != nil {
+		common.InternalError(c, "failed to get aggregator results")
+		return
+	}
+
+	common.Success(c, b)
+}
