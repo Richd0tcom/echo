@@ -122,7 +122,7 @@ func TriggerApifyRun(ctx context.Context, params FetchParams) (string, error) {
 	return runData.StorageIDs.Datasets.Default, nil
 }
 
-func GetRunResults(ctx context.Context, datasetID string) (apify.SearchResponse, error){
+func GetRunResults(ctx context.Context, datasetID string) ([]sentiment.PostInput, error){
 	viper := config.GetViper()
 	
 	fetcher:= apify.NewFetcher(apify.Config{
@@ -133,8 +133,9 @@ func GetRunResults(ctx context.Context, datasetID string) (apify.SearchResponse,
 	sr, err := fetcher.GetRunResultDataset(ctx, datasetID)
 
 		if err != nil {
-		return apify.SearchResponse{}, err
+		return nil, err
 	}
 
-	return sr, nil
+	posts:= parseSearchResponse(sr)
+	return posts, nil
 }

@@ -10,10 +10,13 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/spf13/viper"
 
 	"github.com/voxpopuli-inc/sentiment-backend/internal/aggregator"
 	db "github.com/voxpopuli-inc/sentiment-backend/internal/db/sqlc"
 	"github.com/voxpopuli-inc/sentiment-backend/internal/service/dto"
+	"github.com/voxpopuli-inc/sentiment-backend/pkg/config"
+	sentiment "github.com/voxpopuli-inc/sentiment-backend/pkg/senitment-ml"
 )
 
 type BrandService struct {
@@ -123,6 +126,24 @@ func (b *BrandService) TriggerAggregator(ctx context.Context, brandID uuid.UUID,
 	return datasetID, nil
 }
 
-func (b *BrandService) GetAggregatorResults(ctx context.Context, datasetID string) {
+func (b *BrandService) GetAggregatorResults(ctx context.Context, datasetID string) (any, error) {
+	res, err:= aggregator.GetRunResults(ctx, datasetID)
+	if err != nil {
+		return nil, err
+	}
 
+	st:= sentiment.NewClient(sentiment.Config{
+		BaseURL: viper.GetString(config.SENTIMENT_BASE_URL),
+	})
+
+	sres, err:= st.Analyze(ctx, res)
+
+		if err != nil {
+		return nil, err
+	}
+
+
+	
+
+	//process and save results in DB
 }

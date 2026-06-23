@@ -12,21 +12,18 @@ import (
 // Config holds connection details for your sentiment ML API.
 type Config struct {
 	BaseURL string // e.g. "https://ml.internal.echo.app/v1/analyze"
-	APIKey  string
 }
 
 // Client sends RawPosts to the ML API and returns structured sentiment results.
 type Client struct {
 	httpClient *http.Client
 	baseURL    string
-	apiKey     string
 }
 
 func NewClient(cfg Config) *Client {
 	return &Client{
 		httpClient: &http.Client{Timeout: 30 * time.Second}, // sentiment inference can be slower than a simple fetch
 		baseURL:    cfg.BaseURL,
-		apiKey:     cfg.APIKey,
 	}
 }
 
@@ -49,7 +46,6 @@ func (c *Client) Analyze(ctx context.Context, posts []PostInput) ([]Result, erro
 		return nil, fmt.Errorf("sentiment analyze: build request: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Authorization", "Bearer "+c.apiKey)
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {

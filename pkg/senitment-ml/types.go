@@ -49,6 +49,10 @@ type Result struct {
 	IsSarcastic    bool    `json:"is_sarcastic"`
 	IsPotentialBot bool    `json:"is_potential_bot"`
 	Language       string  `json:"language"`
+	Urgency string `json:"urgency"`
+
+	Platform      string `json:"platform"`
+	PublicImageScore int `json:"public_image_score"`
 }
 
 // buildRequest extracts exactly what the ML API needs from a batch of

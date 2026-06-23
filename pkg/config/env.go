@@ -13,6 +13,7 @@ const (
 	SERVER_PORT      = "SERVER_PORT"
 	APIFY_TOKEN      = "APIFY_TOKEN"
 	APIFY_X_BASE_URL = "APIFY_X_BASE_URL"
+	SENTIMENT_BASE_URL = "SENTIMENT_BASE_URL"
 )
 
 var appViper *viper.Viper

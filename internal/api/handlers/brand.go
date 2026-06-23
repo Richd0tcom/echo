@@ -162,16 +162,25 @@ func (h *BrandHandler) TriggerAggregator(c *gin.Context){
 	common.Success(c, b)
 }
 
-func (h *BrandHandler) GetAggregatorResults(c *gin.Context, datasetID string){
+type GetAggResults struct {
+	DatasetID string
+}
+func (h *BrandHandler) GetAggregatorResults(c *gin.Context){
 	_, err := uuid.Parse(c.Param("brandId"))
 	if err != nil {
 		common.BadRequest(c, "invalid brand ID")
 		return
 	}
 
+	var req GetAggResults
+	if err := c.ShouldBindJSON(&req); err != nil {
+		common.BadRequest(c, err.Error())
+		return
+	}
 
 
-	b, err := h.brandSvc.GetAggregatorResults(ctx, datasetID)
+
+	b, err := h.brandSvc.GetAggregatorResults(c.Request.Context(), req.DatasetID)
 
 	if err != nil {
 		common.InternalError(c, "failed to get aggregator results")
