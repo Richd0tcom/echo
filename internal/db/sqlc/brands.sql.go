@@ -7,6 +7,7 @@ package db
 
 import (
 	"context"
+	"encoding/json"
 
 	"github.com/google/uuid"
 )
@@ -18,9 +19,9 @@ RETURNING id, user_id, name, keywords, is_active, created_at, updated_at
 `
 
 type CreateBrandParams struct {
-	UserID   uuid.UUID `json:"user_id"`
-	Name     string    `json:"name"`
-	Keywords []byte    `json:"keywords"`
+	UserID   uuid.UUID       `json:"user_id"`
+	Name     string          `json:"name"`
+	Keywords json.RawMessage `json:"keywords"`
 }
 
 func (q *Queries) CreateBrand(ctx context.Context, arg CreateBrandParams) (Brand, error) {
@@ -108,8 +109,8 @@ RETURNING id, user_id, name, keywords, is_active, created_at, updated_at
 `
 
 type UpdateBrandKeywordsParams struct {
-	ID       uuid.UUID `json:"id"`
-	Keywords []byte    `json:"keywords"`
+	ID       uuid.UUID       `json:"id"`
+	Keywords json.RawMessage `json:"keywords"`
 }
 
 func (q *Queries) UpdateBrandKeywords(ctx context.Context, arg UpdateBrandKeywordsParams) (Brand, error) {

@@ -52,9 +52,13 @@ func (h *BrandHandler) GetBrand(c *gin.Context) {
 		return
 	}
 
-	// TODO: Verify user owns this brand
+	brand, err := h.brandSvc.GetBrandByID(c.Request.Context(), brandID)
+	if err != nil {
+		common.InternalError(c, "failed to get brand")
+		return
+	}
 
-	common.Success(c, gin.H{"brand_id": brandID})
+	common.Success(c, brand)
 }
 
 func (h *BrandHandler) GetSentiment(c *gin.Context) {

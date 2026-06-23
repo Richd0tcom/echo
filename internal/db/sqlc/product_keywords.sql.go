@@ -7,6 +7,7 @@ package db
 
 import (
 	"context"
+	"encoding/json"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
@@ -19,9 +20,9 @@ RETURNING id, user_id, keyword, location, is_active, created_at
 `
 
 type CreateProductKeywordParams struct {
-	UserID   uuid.UUID `json:"user_id"`
-	Keyword  []byte    `json:"keyword"`
-	Location *string   `json:"location"`
+	UserID   uuid.UUID       `json:"user_id"`
+	Keyword  json.RawMessage `json:"keyword"`
+	Location *string         `json:"location"`
 }
 
 func (q *Queries) CreateProductKeyword(ctx context.Context, arg CreateProductKeywordParams) (ProductKeyword, error) {
@@ -136,7 +137,7 @@ type GetProductMatchesRow struct {
 	Source           string             `json:"source"`
 	Url              *string            `json:"url"`
 	PostedAt         pgtype.Timestamptz `json:"posted_at"`
-	Keyword          []byte             `json:"keyword"`
+	Keyword          json.RawMessage    `json:"keyword"`
 }
 
 func (q *Queries) GetProductMatches(ctx context.Context, arg GetProductMatchesParams) ([]GetProductMatchesRow, error) {

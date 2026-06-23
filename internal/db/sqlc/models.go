@@ -5,6 +5,8 @@
 package db
 
 import (
+	"encoding/json"
+
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 )
@@ -28,7 +30,7 @@ type AlertConfig struct {
 	ThresholdDrop        pgtype.Numeric     `json:"threshold_drop"`
 	TimeWindowMinutes    int32              `json:"time_window_minutes"`
 	IsActive             bool               `json:"is_active"`
-	NotificationChannels []byte             `json:"notification_channels"`
+	NotificationChannels json.RawMessage    `json:"notification_channels"`
 	CreatedAt            pgtype.Timestamptz `json:"created_at"`
 	UpdatedAt            pgtype.Timestamptz `json:"updated_at"`
 }
@@ -37,7 +39,7 @@ type Brand struct {
 	ID        uuid.UUID          `json:"id"`
 	UserID    uuid.UUID          `json:"user_id"`
 	Name      string             `json:"name"`
-	Keywords  []byte             `json:"keywords"`
+	Keywords  json.RawMessage    `json:"keywords"`
 	IsActive  bool               `json:"is_active"`
 	CreatedAt pgtype.Timestamptz `json:"created_at"`
 	UpdatedAt pgtype.Timestamptz `json:"updated_at"`
@@ -59,7 +61,7 @@ type Mention struct {
 type ProductKeyword struct {
 	ID        uuid.UUID          `json:"id"`
 	UserID    uuid.UUID          `json:"user_id"`
-	Keyword   []byte             `json:"keyword"`
+	Keyword   json.RawMessage    `json:"keyword"`
 	Location  *string            `json:"location"`
 	IsActive  bool               `json:"is_active"`
 	CreatedAt pgtype.Timestamptz `json:"created_at"`

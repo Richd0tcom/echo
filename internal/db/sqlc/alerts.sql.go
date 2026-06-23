@@ -7,6 +7,7 @@ package db
 
 import (
 	"context"
+	"encoding/json"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
@@ -61,10 +62,10 @@ RETURNING id, brand_id, threshold_drop, time_window_minutes, is_active, notifica
 `
 
 type CreateAlertConfigParams struct {
-	BrandID              uuid.UUID      `json:"brand_id"`
-	ThresholdDrop        pgtype.Numeric `json:"threshold_drop"`
-	TimeWindowMinutes    int32          `json:"time_window_minutes"`
-	NotificationChannels []byte         `json:"notification_channels"`
+	BrandID              uuid.UUID       `json:"brand_id"`
+	ThresholdDrop        pgtype.Numeric  `json:"threshold_drop"`
+	TimeWindowMinutes    int32           `json:"time_window_minutes"`
+	NotificationChannels json.RawMessage `json:"notification_channels"`
 }
 
 func (q *Queries) CreateAlertConfig(ctx context.Context, arg CreateAlertConfigParams) (AlertConfig, error) {
@@ -218,10 +219,10 @@ RETURNING id, brand_id, threshold_drop, time_window_minutes, is_active, notifica
 `
 
 type UpdateAlertConfigParams struct {
-	ID                   uuid.UUID      `json:"id"`
-	ThresholdDrop        pgtype.Numeric `json:"threshold_drop"`
-	TimeWindowMinutes    int32          `json:"time_window_minutes"`
-	NotificationChannels []byte         `json:"notification_channels"`
+	ID                   uuid.UUID       `json:"id"`
+	ThresholdDrop        pgtype.Numeric  `json:"threshold_drop"`
+	TimeWindowMinutes    int32           `json:"time_window_minutes"`
+	NotificationChannels json.RawMessage `json:"notification_channels"`
 }
 
 func (q *Queries) UpdateAlertConfig(ctx context.Context, arg UpdateAlertConfigParams) (AlertConfig, error) {

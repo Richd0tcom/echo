@@ -48,6 +48,10 @@ func (b *BrandService) CreateBrand(ctx context.Context, userID uuid.UUID, name s
 	})
 }
 
+func (b *BrandService) GetBrandByID(ctx context.Context, brandID uuid.UUID) (db.Brand, error) {
+	return b.queries.GetBrandByID(ctx, brandID)
+}
+
 func (b *BrandService) GetBrandSentiment(ctx context.Context, brandID uuid.UUID) (*dto.BrandSentimentResponse, error) {
 	// Get latest snapshot
 	snapshot, err := b.queries.GetLatestSnapshot(ctx, brandID)
