@@ -2,6 +2,7 @@ package apify
 
 
 import (
+	"strings"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -81,16 +82,16 @@ func (f *Fetcher) CreateRun(ctx context.Context, params MinimalSearchRequest) (R
 	if resp.StatusCode == http.StatusTooManyRequests {
 		return RunData{}, fmt.Errorf("x fetch: rate limited (429)")
 	}
-	if resp.StatusCode != http.StatusOK {
+	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusCreated {
 		return RunData{}, fmt.Errorf("x fetch: unexpected status %d", resp.StatusCode)
 	}
 
-	var rd RunData
+	var rd RunStatusResponse
 	if err := json.NewDecoder(resp.Body).Decode(&rd); err != nil {
 		return RunData{}, fmt.Errorf("x fetch: decode response: %w", err)
 	}
 
-	return rd, nil
+	return rd.Data, nil
 }
 
 func buildRunUrl(baseURL, apiKey string) string {
@@ -121,7 +122,7 @@ func (f *Fetcher) GetRunResultDataset(ctx context.Context, datasetID string) (Se
 	if resp.StatusCode == http.StatusTooManyRequests {
 		return nil, fmt.Errorf("x fetch: rate limited (429)")
 	}
-	if resp.StatusCode != http.StatusOK {
+	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusCreated {
 		return nil, fmt.Errorf("x fetch: unexpected status %d", resp.StatusCode)
 	}
 
@@ -141,22 +142,30 @@ func buildRequestBody(params MinimalSearchRequest) SearchRequest {
 	since := params.Since
 	until := time.Now().UTC()
 	if since.IsZero() {
+		fmt.Println("since is zero ", params.Since)
 		since = until.Add(-24 * time.Hour)
 	}
-	var searchparams string
+	var searchparams strings.Builder
+
+	searchparams.WriteString("(")
 
 	for _, term := range params.SearchTerms {
 		if term == "" {
 			continue
 		}
-		searchparams += "+" + term
+		searchparams.WriteString(term + " ")
+		searchparams.WriteString("OR ")
 	}
 
+	searchparams.WriteString(")")
+
 	dateClause := fmt.Sprintf("%s since:%s until:%s",
-		searchparams,
+		searchparams.String(),
 		since.UTC().Format("2006-01-02_15:04:05_UTC"),
 		until.Format("2006-01-02_15:04:05_UTC"),
 	)
+
+	fmt.Println("Search params:", dateClause)
 
 	return SearchRequest{
 		// all filter:* fields intentionally left false — broadest organic capture
@@ -164,6 +173,7 @@ func buildRequestBody(params MinimalSearchRequest) SearchRequest {
 		IncludeNativeRetweets: false,
 		Lang:                  "en",
 		SearchTerms:           []string{dateClause},
+		QueryType:             "Latest",
 	}
 }
 

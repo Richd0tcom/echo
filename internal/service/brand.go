@@ -14,7 +14,6 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/spf13/viper"
 
 	"github.com/voxpopuli-inc/sentiment-backend/internal/aggregator"
 	db "github.com/voxpopuli-inc/sentiment-backend/internal/db/sqlc"
@@ -92,17 +91,26 @@ func (b *BrandService) GetTimeline(ctx context.Context, brandID uuid.UUID, start
 }
 
 func (b *BrandService) GetMentions(ctx context.Context, brandID uuid.UUID, start, end time.Time, limit, offset int32) ([]db.Mention, error) {
-	return b.queries.GetMentionsByBrand(ctx, db.GetMentionsByBrandParams{
+	m, err := b.queries.GetMentionsByBrand(ctx, db.GetMentionsByBrandParams{
 		BrandID:      brandID,
 		CollectedAt:  pgtype.Timestamptz{
 			Time: start,
+			Valid: true,
 		},
 		CollectedAt_2: pgtype.Timestamptz{
 			Time: end,
+			Valid: true,
 		},
 		Limit:        limit,
 		Offset:       offset,
 	})
+
+	if err != nil {
+		fmt.Println("Error fetching mentions:", err)
+		return nil, err
+	}
+
+	return m, nil
 }
 
 func (b *BrandService) GetUserBrands(ctx context.Context, userID uuid.UUID) ([]db.Brand, error) {
@@ -112,34 +120,47 @@ func (b *BrandService) GetUserBrands(ctx context.Context, userID uuid.UUID) ([]d
 
 
 
-func (b *BrandService) TriggerAggregator(ctx context.Context, brandID uuid.UUID, Since string) (any, error) {
+func (b *BrandService) TriggerAggregator(ctx context.Context, brandID uuid.UUID, Since string) (string, error) {
 
 	brand, err:= b.queries.GetBrandByID(ctx, brandID)
 	if err != nil {
-		return nil, err
+		fmt.Println("Error getting brand:", err)
+		return "", err
 	}
 
 	var convertedStrings []string
 	err = json.Unmarshal(brand.Keywords, &convertedStrings)
 	if err != nil {
 		fmt.Println("Error unmarshaling:", err)
-		return nil, err
+		return "", err
+	}
+
+	parsedSince, err := time.Parse(time.RFC3339, Since)
+	if err != nil {
+		fmt.Println("Error parsing since:", err)
+		return "", err
 	}
 	datasetID, err:=aggregator.TriggerApifyRun(ctx, aggregator.FetchParams{
+		Since: parsedSince,
 		Keyword: convertedStrings,
 	})
 
 	if err != nil {
-		return nil, err
+		fmt.Println("Error running Apify actor:", err)
+		return "", err
 	}
 
 	return datasetID, nil
 }
 
 func (b *BrandService) GetAggregatorResults(ctx context.Context, brandID uuid.UUID, datasetID string) (any, error) {
+
+	fmt.Println("Fetching results for datasetID:", datasetID)
 	// Fetch raw posts from aggregator
 	res, err := aggregator.GetRunResults(ctx, datasetID)
+	
 	if err != nil {
+		fmt.Println("Error fetching run results:", err)
 		return nil, fmt.Errorf("failed to get aggregator results: %w", err)
 	}
 
@@ -152,6 +173,8 @@ func (b *BrandService) GetAggregatorResults(ctx context.Context, brandID uuid.UU
 		}, nil
 	}
 
+	viper := config.GetViper()
+
 	// Analyze sentiment from ML service
 	st := sentiment.NewClient(sentiment.Config{
 		BaseURL: viper.GetString(config.SENTIMENT_BASE_URL),
@@ -159,12 +182,20 @@ func (b *BrandService) GetAggregatorResults(ctx context.Context, brandID uuid.UU
 
 	sres, err := st.Analyze(ctx, res)
 	if err != nil {
+		fmt.Println("Error analyzing sentiment:", err)
 		return nil, fmt.Errorf("failed to analyze sentiment: %w", err)
 	}
+
+	fmt.Println("Sentiment analysis results:")
+
+
+
+	fmt.Println("Begin transaction")
 
 	// Begin transaction using pool
 	tx, err := b.pool.BeginTx(ctx, pgx.TxOptions{})
 	if err != nil {
+		fmt.Println("Error beginning transaction:", err)
 		return nil, fmt.Errorf("failed to begin transaction: %w", err)
 	}
 	defer tx.Rollback(ctx)
@@ -176,6 +207,7 @@ func (b *BrandService) GetAggregatorResults(ctx context.Context, brandID uuid.UU
 	// Build batch insert parameters for mentions
 	mentionParams, postIDToMentionID, err := b.buildMentionBatchParams(ctx, res, brandID)
 	if err != nil {
+		fmt.Println("Error building mention batch params:", err)
 		return nil, fmt.Errorf("failed to build mention batch params: %w", err)
 	}
 	if len(mentionParams) == 0 {
@@ -192,6 +224,7 @@ func (b *BrandService) GetAggregatorResults(ctx context.Context, brandID uuid.UU
 	if err != nil {
 		fmt.Println("Error creating mentions:", err)
 		if err := tx.Rollback(ctx); err != nil {
+			fmt.Println("Error rolling back transaction:", err)
 			return nil, fmt.Errorf("failed to create mentions: %w", err)
 		}
 		return nil, fmt.Errorf("failed to create mentions: %w", err)
@@ -238,6 +271,7 @@ func (b *BrandService) GetAggregatorResults(ctx context.Context, brandID uuid.UU
 
 	// Commit transaction
 	if err := tx.Commit(ctx); err != nil {
+		fmt.Println("Error committing transaction:", err)
 		return nil, fmt.Errorf("failed to commit transaction: %w", err)
 	}
 

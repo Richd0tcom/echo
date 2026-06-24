@@ -2,6 +2,8 @@ package aggregator
 
 import (
 	"context"
+	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
@@ -25,27 +27,25 @@ func parseSearchResponse(items apify.SearchResponse) []sentiment.PostInput {
 			continue // nothing meaningful to analyze (rare, but defensive)
 		}
 
-
-
 		post := sentiment.PostInput{
-			PostID:  item.ID,
-			Text:    content,
+			PostID:   item.ID,
+			Text:     content,
 			Platform: "x",
 			PostMetadata: sentiment.PostMetadata{
-				Likes:             string(item.LikeCount),
-				Reposts:           string(item.RetweetCount),
-				CommentsCount:     string(item.ReplyCount),
-				ViewCount:         string(item.ViewCount),
-				FollowerCount:     string(item.Author.Followers),
-				FollowingCount:    string(item.Author.Following),
-				IsVerified:        boolToString(item.Author.IsVerified),
-				IsBlueVerified:    boolToString(item.Author.IsBlueVerified),
-				AccountAgeDays:    "nil",
-				Upvotes:           "",
-				UpvoteRatio:       "",
+				Likes:                strconv.Itoa(item.LikeCount),
+				Reposts:              strconv.Itoa(item.RetweetCount),
+				CommentsCount:        strconv.Itoa(item.ReplyCount),
+				ViewCount:            strconv.Itoa(item.ViewCount),
+				FollowerCount:        strconv.Itoa(item.Author.Followers),
+				FollowingCount:       strconv.Itoa(item.Author.Following),
+				IsVerified:           boolToString(item.Author.IsVerified),
+				IsBlueVerified:       boolToString(item.Author.IsBlueVerified),
+				AccountAgeDays:       "nil",
+				Upvotes:              "",
+				UpvoteRatio:          "",
 				SubredditSubscribers: "",
-				AwardsCount:       "",
-				ThreadTitle:       "",
+				AwardsCount:          "",
+				ThreadTitle:          "",
 			},
 			CreatedAt: parseCreatedAt(item.CreatedAt),
 		}
@@ -56,11 +56,10 @@ func parseSearchResponse(items apify.SearchResponse) []sentiment.PostInput {
 	return posts
 }
 
-
 func boolToString(b bool) string {
 	if b == true {
 		return "true"
-	}else {
+	} else {
 		return "false"
 	}
 }
@@ -96,46 +95,44 @@ func applyLimit(posts []sentiment.PostInput, limit int) []sentiment.PostInput {
 	return posts[:limit]
 }
 
-
 func TriggerApifyRun(ctx context.Context, params FetchParams) (string, error) {
 	// TODO: Implement this function
 
 	viper := config.GetViper()
-	
-	fetcher:= apify.NewFetcher(apify.Config{
+
+	fetcher := apify.NewFetcher(apify.Config{
 		BaseURL: viper.GetString(config.APIFY_X_BASE_URL),
-		APIKey: viper.GetString(config.APIFY_TOKEN),
+		APIKey:  viper.GetString(config.APIFY_TOKEN),
 	})
 
-	
-
 	runData, err := fetcher.CreateRun(ctx, apify.MinimalSearchRequest{
-		Since: params.Since,
+		Since:       params.Since,
 		SearchTerms: params.Keyword,
 	})
 
-
 	if err != nil {
+		fmt.Println("Error creating Apify run:", err)
 		return "", err
 	}
 
 	return runData.StorageIDs.Datasets.Default, nil
 }
 
-func GetRunResults(ctx context.Context, datasetID string) ([]sentiment.PostInput, error){
+func GetRunResults(ctx context.Context, datasetID string) ([]sentiment.PostInput, error) {
 	viper := config.GetViper()
-	
-	fetcher:= apify.NewFetcher(apify.Config{
+
+	fetcher := apify.NewFetcher(apify.Config{
 		BaseURL: viper.GetString(config.APIFY_X_BASE_URL),
-		APIKey: viper.GetString(config.APIFY_TOKEN),
+		APIKey:  viper.GetString(config.APIFY_TOKEN),
 	})
 
 	sr, err := fetcher.GetRunResultDataset(ctx, datasetID)
 
-		if err != nil {
+	if err != nil {
+		fmt.Println("Error getting run result dataset:", err)
 		return nil, err
 	}
 
-	posts:= parseSearchResponse(sr)
+	posts := parseSearchResponse(sr)
 	return posts, nil
 }

@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"time"
 )
 
 // Config holds connection details for your sentiment ML API.
@@ -22,7 +21,7 @@ type Client struct {
 
 func NewClient(cfg Config) *Client {
 	return &Client{
-		httpClient: &http.Client{Timeout: 30 * time.Second}, // sentiment inference can be slower than a simple fetch
+		httpClient: &http.Client{}, // sentiment inference can be slower than a simple fetch
 		baseURL:    cfg.BaseURL,
 	}
 }
@@ -35,7 +34,17 @@ func (c *Client) Analyze(ctx context.Context, posts []PostInput) ([]Result, erro
 		return nil, nil
 	}
 
-	reqBody := buildRequest(posts)
+	fmt.Println("Inspecting posts before sending to sentiment ML API:")
+	// for i := 0; i < len(posts)/ 4; i++ {
+	// 	fmt.Println("  - PostID:", posts[i].PostID)
+	// 	fmt.Println("    post:", posts[i])
+	// }
+
+	p := posts[:13]
+
+	reqBody := buildRequest(p)
+
+	fmt.Println("sending request to sentiment ML API with", len(p), "posts")
 	payload, err := json.Marshal(reqBody)
 	if err != nil {
 		return nil, fmt.Errorf("sentiment analyze: marshal request: %w", err)
@@ -53,7 +62,7 @@ func (c *Client) Analyze(ctx context.Context, posts []PostInput) ([]Result, erro
 	}
 	defer resp.Body.Close()
 
-	if resp.StatusCode != http.StatusOK {
+	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusCreated {
 		return nil, fmt.Errorf("sentiment analyze: unexpected status %d", resp.StatusCode)
 	}
 

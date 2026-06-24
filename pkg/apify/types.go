@@ -30,6 +30,7 @@ type SearchRequest struct {
 	Lang                  string   `json:"lang"`
 	SearchTerms           []string `json:"searchTerms"`
 	TwitterContent        string   `json:"twitterContent"`
+	QueryType			 string   `json:"queryType"`
 }
 
 type MinimalSearchRequest struct {
@@ -81,6 +82,8 @@ type TweetUser struct {
 type RunStatusResponse struct {
 	Data RunData `json:"data"`
 }
+
+
 
 type RunData struct {
 	ID                          string         `json:"id"`

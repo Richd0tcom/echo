@@ -27,11 +27,11 @@ type PostMetadata struct {
 }
 
 type PostInput struct {
-	PostID   string   `json:"post_id"`
-	Text     string   `json:"text"`
-	Platform string   `json:"platform"`
+	PostID       string       `json:"post_id"`
+	Text         string       `json:"text"`
+	Platform     string       `json:"platform"`
 	PostMetadata PostMetadata `json:"metadata"`
-	CreatedAt time.Time `json:"-"`
+	CreatedAt    time.Time    `json:"-"`
 }
 
 // AnalysisResponse mirrors the ML API's documented response shape exactly.
@@ -49,10 +49,10 @@ type Result struct {
 	IsSarcastic    bool    `json:"is_sarcastic"`
 	IsPotentialBot bool    `json:"is_potential_bot"`
 	Language       string  `json:"language"`
-	Urgency string `json:"urgency"`
+	Urgency        string  `json:"urgency"`
 
-	Platform      string `json:"platform"`
-	PublicImageScore int `json:"public_image_score"`
+	Platform         string `json:"platform"`
+	PublicImageScore int    `json:"public_image_score"`
 }
 
 // buildRequest extracts exactly what the ML API needs from a batch of

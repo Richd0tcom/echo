@@ -164,11 +164,11 @@ func (h *BrandHandler) TriggerAggregator(c *gin.Context) {
 		return
 	}
 
-	common.Success(c, b)
+	common.Success(c, map[string]string{"dataset_id": b})
 }
 
 type GetAggResults struct {
-	DatasetID string
+	DatasetID string `json:"dataset_id"`
 }
 
 func (h *BrandHandler) GetAggregatorResults(c *gin.Context) {
@@ -191,5 +191,5 @@ func (h *BrandHandler) GetAggregatorResults(c *gin.Context) {
 		return
 	}
 
-	common.Success(c, b)
+	common.Success(c, map[string]interface{}{"results": b})
 }

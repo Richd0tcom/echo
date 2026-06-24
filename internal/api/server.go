@@ -71,13 +71,12 @@ func NewServer(db *db.Queries, cfg *viper.Viper, pool *pgxpool.Pool) *Server {
 			brands.GET("/:brandId/sentiment", brandHandler.GetSentiment)
 			brands.GET("/:brandId/timeline", brandHandler.GetTimeline)
 			brands.GET("/:brandId/mentions", brandHandler.GetMentions)
-			brands.POST("/:brandId/trigger", )
+			brands.POST("/:brandId/trigger", brandHandler.TriggerAggregator)
+			brands.POST("/:brandId/get-run-results", brandHandler.GetAggregatorResults)
 			
 		}
-
 	}
 	
-
 	return &Server{
 		router: router,
 		pool:   pool,
@@ -88,9 +87,9 @@ func (s *Server) Start(port string) error {
 	s.httpSrv = &http.Server{
 		Addr:         ":" + port,
 		Handler:      s.router,
-		ReadTimeout:  15 * time.Second,
-		WriteTimeout: 15 * time.Second,
-		IdleTimeout:  60 * time.Second,
+		ReadTimeout:  30 * time.Second,
+		WriteTimeout: 30 * time.Second,
+		IdleTimeout:  120 * time.Second,
 	}
 	
 	return s.httpSrv.ListenAndServe()
