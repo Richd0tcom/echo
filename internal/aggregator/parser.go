@@ -48,6 +48,8 @@ func parseSearchResponse(items apify.SearchResponse) []sentiment.PostInput {
 				ThreadTitle:          "",
 			},
 			CreatedAt: parseCreatedAt(item.CreatedAt),
+			PostUrl:    item.URL,
+			PostAuthor: item.Author.UserName,
 		}
 
 		posts = append(posts, post)

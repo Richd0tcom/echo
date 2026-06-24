@@ -32,6 +32,8 @@ type PostInput struct {
 	Platform     string       `json:"platform"`
 	PostMetadata PostMetadata `json:"metadata"`
 	CreatedAt    time.Time    `json:"-"`
+	PostUrl      string       `json:"-"`
+	PostAuthor    string       `json:"-"`
 }
 
 // AnalysisResponse mirrors the ML API's documented response shape exactly.

@@ -202,8 +202,6 @@ func (b *BrandService) GetAggregatorResults(ctx context.Context, brandID uuid.UU
 
 	txQueries := b.queries.WithTx(tx)
 
-
-
 	// Build batch insert parameters for mentions
 	mentionParams, postIDToMentionID, err := b.buildMentionBatchParams(ctx, res, brandID)
 	if err != nil {
@@ -339,9 +337,9 @@ func (b *BrandService) buildMentionBatchParams(ctx context.Context, posts []sent
 			BrandID:         brandID,
 			Source:          post.Platform,
 			SourceID:        post.PostID,
-			Author:          nil, //TODO: Extract author from PostInput if available
+			Author:          &post.PostAuthor, 
 			Content:         post.Text,
-			Url:             nil,
+			Url:             &post.PostUrl,
 			EngagementScore: &engagementScore,
 			PostedAt:        pgtype.Timestamptz{Time: post.CreatedAt, Valid: true},
 		})

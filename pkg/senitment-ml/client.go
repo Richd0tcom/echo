@@ -40,7 +40,7 @@ func (c *Client) Analyze(ctx context.Context, posts []PostInput) ([]Result, erro
 	// 	fmt.Println("    post:", posts[i])
 	// }
 
-	p := posts[:13]
+	p := posts[:100]
 
 	reqBody := buildRequest(p)
 
