@@ -112,7 +112,7 @@ func (h *BrandHandler) GetMentions(c *gin.Context) {
 	offset := 0
 
 	// Parse time range
-	startStr := c.DefaultQuery("start", time.Now().Add(-24*time.Hour).Format(time.RFC3339))
+	startStr := c.DefaultQuery("start", time.Now().Add(-154*time.Hour).Format(time.RFC3339))
 	endStr := c.DefaultQuery("end", time.Now().Format(time.RFC3339))
 
 	start, _ := time.Parse(time.RFC3339, startStr)
