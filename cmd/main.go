@@ -9,10 +9,10 @@ import (
 
 	"github.com/joho/godotenv"
 
-	"github.com/voxpopuli-inc/sentiment-backend/internal/api"
+	"github.com/richd0tcom/echo/internal/api"
 
-	db "github.com/voxpopuli-inc/sentiment-backend/internal/db"
-	"github.com/voxpopuli-inc/sentiment-backend/pkg/config"
+	db "github.com/richd0tcom/echo/internal/db"
+	"github.com/richd0tcom/echo/pkg/config"
 
 	_ "github.com/jackc/pgx/v5"
 
