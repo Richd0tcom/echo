@@ -5,7 +5,7 @@ import (
 
 	"github.com/google/uuid"
 
-	db "github.com/voxpopuli-inc/sentiment-backend/internal/db/sqlc"
+	db "github.com/richd0tcom/echo/internal/db/sqlc"
 )
 
 type ProductsService struct {

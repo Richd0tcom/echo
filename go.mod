@@ -1,4 +1,4 @@
-module github.com/voxpopuli-inc/sentiment-backend
+module github.com/richd0tcom/echo
 
 go 1.25
 

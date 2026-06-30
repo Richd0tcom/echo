@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/voxpopuli-inc/sentiment-backend/pkg/apify"
-	"github.com/voxpopuli-inc/sentiment-backend/pkg/config"
-	sentiment "github.com/voxpopuli-inc/sentiment-backend/pkg/senitment-ml"
+	"github.com/richd0tcom/echo/pkg/apify"
+	"github.com/richd0tcom/echo/pkg/config"
+	sentiment "github.com/richd0tcom/echo/pkg/senitment-ml"
 )
 
 // Provider's createdAt format: "Sun Jun 21 23:59:59 +0000 2026"

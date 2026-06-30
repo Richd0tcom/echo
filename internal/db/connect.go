@@ -4,7 +4,7 @@ import (
     "context"
 
     "github.com/jackc/pgx/v5/pgxpool"
-    db "github.com/voxpopuli-inc/sentiment-backend/internal/db/sqlc"
+    db "github.com/richd0tcom/echo/internal/db/sqlc"
 )
 
 type Database struct {

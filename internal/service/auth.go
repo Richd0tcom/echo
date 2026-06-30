@@ -6,8 +6,8 @@ import (
 	"time"
 
 
-	db "github.com/voxpopuli-inc/sentiment-backend/internal/db/sqlc"
-	"github.com/voxpopuli-inc/sentiment-backend/pkg/security"
+	db "github.com/richd0tcom/echo/internal/db/sqlc"
+	"github.com/richd0tcom/echo/pkg/security"
 
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"

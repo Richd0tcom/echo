@@ -2,9 +2,9 @@ package handlers
 
 import (
 	"github.com/gin-gonic/gin"
-	"github.com/voxpopuli-inc/sentiment-backend/pkg/common"
+	"github.com/richd0tcom/echo/pkg/common"
 
-	"github.com/voxpopuli-inc/sentiment-backend/internal/service"
+	"github.com/richd0tcom/echo/internal/service"
 )
 
 type AuthHandler struct {

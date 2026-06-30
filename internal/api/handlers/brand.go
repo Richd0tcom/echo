@@ -5,9 +5,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
-	"github.com/voxpopuli-inc/sentiment-backend/internal/api/middleware"
-	"github.com/voxpopuli-inc/sentiment-backend/internal/service"
-	"github.com/voxpopuli-inc/sentiment-backend/pkg/common"
+	"github.com/richd0tcom/echo/internal/api/middleware"
+	"github.com/richd0tcom/echo/internal/service"
+	"github.com/richd0tcom/echo/pkg/common"
 )
 
 type BrandHandler struct {

@@ -9,11 +9,11 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/spf13/viper"
 
-	"github.com/voxpopuli-inc/sentiment-backend/internal/api/handlers"
-	"github.com/voxpopuli-inc/sentiment-backend/internal/api/middleware"
-	db "github.com/voxpopuli-inc/sentiment-backend/internal/db/sqlc"
-	"github.com/voxpopuli-inc/sentiment-backend/internal/service"
-	"github.com/voxpopuli-inc/sentiment-backend/pkg/config"
+	"github.com/richd0tcom/echo/internal/api/handlers"
+	"github.com/richd0tcom/echo/internal/api/middleware"
+	db "github.com/richd0tcom/echo/internal/db/sqlc"
+	"github.com/richd0tcom/echo/internal/service"
+	"github.com/richd0tcom/echo/pkg/config"
 )
 
 type Server struct {

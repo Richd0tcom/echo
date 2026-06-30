@@ -15,11 +15,11 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/voxpopuli-inc/sentiment-backend/internal/aggregator"
-	db "github.com/voxpopuli-inc/sentiment-backend/internal/db/sqlc"
-	"github.com/voxpopuli-inc/sentiment-backend/internal/service/dto"
-	"github.com/voxpopuli-inc/sentiment-backend/pkg/config"
-	sentiment "github.com/voxpopuli-inc/sentiment-backend/pkg/senitment-ml"
+	"github.com/richd0tcom/echo/internal/aggregator"
+	db "github.com/richd0tcom/echo/internal/db/sqlc"
+	"github.com/richd0tcom/echo/internal/service/dto"
+	"github.com/richd0tcom/echo/pkg/config"
+	sentiment "github.com/richd0tcom/echo/pkg/senitment-ml"
 )
 
 type BrandService struct {
@@ -240,13 +240,13 @@ func (b *BrandService) GetAggregatorResults(ctx context.Context, brandID uuid.UU
 		return nil, fmt.Errorf("failed to create sentiments: %w", err)
 	}
 
-	// Calculate sentiment statistics
+	
 	stats := b.calculateSentimentStats(sentimentParams)
 
 	// Get top keywords from mentions
 	// topKeywords := b.extractTopKeywords(mentions)
 
-	// Create sentiment snapshot
+	
 	snapshotParams := db.CreateSentimentSnapshotParams{
 		BrandID:       brandID,
 		AvgScore:      pgtype.Numeric{Int: big.NewInt(int64(stats.AvgScore * 100)), Exp: -2, Valid: true},
@@ -385,10 +385,15 @@ func (b *BrandService) buildSentimentBatchParams(mlResults []sentiment.Result, p
 		}
 
 		idToInsert := uuid.New()
+		scoreNumeric := pgtype.Numeric{
+			Int:   big.NewInt(int64(result.PublicImageScore * 100)),
+			Exp:   -2,
+			Valid: true,
+		}
 		params = append(params, db.CreateSentimentsManyParams{
 			ID:          idToInsert,
 			MentionID:   mentionID,
-			Score:       pgtype.Numeric{Int: big.NewInt(int64(score * 100)), Exp: -2, Valid: true},
+			Score:       scoreNumeric,
 			Emotions:    emotionsJSON,
 			IsSarcastic: &result.IsSarcastic,
 			Confidence:  confidence,

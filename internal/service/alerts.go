@@ -6,7 +6,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	db "github.com/voxpopuli-inc/sentiment-backend/internal/db/sqlc"
+	db "github.com/richd0tcom/echo/internal/db/sqlc"
 )
 
 type AlertsService struct {
